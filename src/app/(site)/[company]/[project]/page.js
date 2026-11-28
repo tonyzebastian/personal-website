@@ -3,6 +3,8 @@ import { experience } from '@/lib/content';
 import { postmanProjects } from '@/lib/case-studies/postman-projects';
 import PanelPage from '@/components/panel/PanelPage';
 import CaseStudy from '@/components/CaseStudy';
+import RelatedCard from '@/components/RelatedCard';
+import { cardFor } from '@/components/musing/Musing';
 
 // A case study on its own page: /postman/new-trial-experiences,
 // /postman/live-collections and /postman/pinned-environments. The Postman page
@@ -54,10 +56,9 @@ export default async function CaseStudyPage({ params }) {
 
   return (
     <PanelPage title={study.page.title} meta={[job.name, study.page.duration, study.page.role]}>
-      {study.page.description && <p>{study.page.description}</p>}
-      <div className="mt-8">
-        <CaseStudy projects={study.projects} />
-      </div>
+      <CaseStudy projects={study.projects} intro={study.page.description} />
+      <div aria-hidden className="squiggle mt-10 mb-2" />
+      <RelatedCard {...cardFor(`/${job.slug}`)} />
     </PanelPage>
   );
 }

@@ -3,6 +3,8 @@ import { experience } from '@/lib/content';
 import { hypersonixData } from '@/lib/case-studies/hypersonix';
 import PanelPage from '@/components/panel/PanelPage';
 import CaseStudy from '@/components/CaseStudy';
+import RelatedCard from '@/components/RelatedCard';
+import { cardFor } from '@/components/musing/Musing';
 
 // Full-page case studies for roles whose work is too long for the company
 // page: /hypersonix/work, all four of its case studies on one page. SiteShell
@@ -55,6 +57,8 @@ export default async function WorkPage({ params }) {
   return (
     <PanelPage title={work.title} href={job.link} meta={[job.period, job.role]}>
       <CaseStudy projects={work.projects} dividers />
+      <div aria-hidden className="squiggle mt-10 mb-2" />
+      <RelatedCard {...cardFor(`/${company}`)} />
     </PanelPage>
   );
 }

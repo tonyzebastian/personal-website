@@ -36,7 +36,8 @@ export function Musing({ href, related, children }) {
 // fits the card's two lines without being cut.
 const firstSentence = (text) => text?.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? text;
 
-function cardFor(path) {
+// Also ends the case study pages (components/CaseStudy.js).
+export function cardFor(path) {
   const job = experience.find((item) => `/${item.slug}` === path);
   if (job) {
     return { href: path, title: job.name, meta: `${job.period} · ${job.role}`, excerpt: firstSentence(job.description) };

@@ -984,6 +984,60 @@ html[data-square-cursor] * {
   color: color-mix(in srgb, var(--body) 45%, transparent);
   font-variant-numeric: tabular-nums;
 }
+/* Case studies (components/CaseStudy.js) read like a musing. Where projects
+   have titles, each is a group under its own title, its sections
+   48px apart; a subsection keeps its heading close to its text. Who-it-was-for
+   notes sit on small paper cards. */
+.case-study-project {
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+/* Headings step down from the page title (24px): a project 21px, a section
+   19px, a subsection the body's 18px, a card 16px. */
+.musing .case-study-project > h2 {
+  margin-bottom: -1.5rem;
+  font-size: 1.3125rem;
+  letter-spacing: -0.02em;
+}
+.musing.case-study section > :is(h2, h3) {
+  font-size: 1.1875rem;
+  letter-spacing: -0.015em;
+}
+.case-study-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+.musing .case-study-sub > :is(h3, h4) {
+  margin: 0 0 -0.5rem;
+  font-size: 1.125rem;
+  color: var(--color-ink);
+}
+.musing section > h3 + .case-study-sub,
+.musing section > h2 + .case-study-sub {
+  margin-top: 0;
+}
+.case-study-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 1.125rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 2px 8px -4px rgb(0 0 0 / 0.08);
+}
+.case-study-card h4 {
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+.musing .case-study-card p {
+  font-size: 16px;
+  line-height: 1.5;
+}
 .musing blockquote {
   border-left: 2px solid var(--color-green-600);
   padding-left: 1.25rem;
