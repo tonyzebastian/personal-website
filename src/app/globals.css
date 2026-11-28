@@ -654,16 +654,17 @@ html:not([data-playground='list']) [data-toggle='playground'] [data-option='defa
 .musings-page {
   --u: calc(100cqw / 400);
   padding: calc(44 * var(--u)) calc(44 * var(--u)) 0;
-  font-size: calc(16 * var(--u));
+  font-size: calc(18 * var(--u));
   line-height: 1.6;
 }
 .musings-page-title {
-  font-size: calc(26 * var(--u));
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: calc(28 * var(--u));
+  line-height: 1.22;
+  letter-spacing: -0.015em;
 }
 .musings-page-date {
-  margin: calc(8 * var(--u)) 0 calc(24 * var(--u));
+  margin: calc(10 * var(--u)) 0 calc(28 * var(--u));
+  font-size: calc(16 * var(--u));
 }
 /* Only the body is clipped and fades out, so the title and date can fly in
    from outside the card while the views morph. */
