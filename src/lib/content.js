@@ -414,6 +414,36 @@ export const sideProjects = [
   },
 ];
 
+// Older side projects, hidden under "Show archived" in the home Side projects
+// section. Each opens its own site in a new tab; logos are in
+// public/side-projects/logos/<slug>.webp.
+export const archivedProjects = [
+  {
+    slug: 'ux-nudges',
+    title: 'UX Nudges',
+    summary: 'A collection of nudges from apps',
+    href: 'https://ux-nudge.web.app/',
+  },
+  {
+    slug: 'figma-recap',
+    title: 'Figma Recap',
+    summary: 'Every edit, every design, at a glance',
+    href: 'https://figma-recap.vercel.app/',
+  },
+  {
+    slug: 'resume-builder',
+    title: 'Resume Builder',
+    summary: 'The simplest resume builder',
+    href: 'https://resume-builder-dun-rho.vercel.app/',
+  },
+  {
+    slug: 'abstract-illustrations',
+    title: 'Abstract Illustration Library',
+    summary: 'A library of free to use illustrations',
+    href: 'https://abstract-library.framer.website/',
+  },
+];
+
 export const photography = [
   {
     text: "I spend a lot of time behind the lens, chasing beautiful moments in nature, capturing dynamic movement, and exploring abstract forms. Follow me on Pexels.",

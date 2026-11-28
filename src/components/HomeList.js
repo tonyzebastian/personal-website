@@ -5,8 +5,8 @@ import CopyEmail from '@/components/CopyEmail';
 import Musings from '@/components/Musings';
 import Playground from '@/components/Playground';
 import IntroFlow from '@/components/IntroFlow';
-import ProjectRow from '@/components/ProjectRow';
-import { bio, musings, sideProjects } from '@/lib/content';
+import SideProjects from '@/components/SideProjects';
+import { archivedProjects, bio, musings, sideProjects } from '@/lib/content';
 import { playground } from '@/lib/playground';
 
 // The reading column: 512px, centred, with the page gutters.
@@ -37,24 +37,10 @@ export default function HomeList() {
       </Column>
 
       {/* Side projects: things I run or make outside work, each with its logo
-          and a line about it. */}
+          and a line about it, and older ones folded away under "Show
+          archived". */}
       <Column>
-        <section aria-labelledby="side-projects" className="flex flex-col gap-2">
-          <h2 id="side-projects" className="font-sans text-base font-semibold tracking-normal">
-            Side projects
-          </h2>
-          <div className="flex flex-col gap-2">
-            {sideProjects.map((item) => (
-              <ProjectRow
-                key={item.slug}
-                href={item.path}
-                logo={`/side-projects/logos/${item.slug}.webp`}
-                title={item.title}
-                summary={item.summary}
-              />
-            ))}
-          </div>
-        </section>
+        <SideProjects projects={sideProjects} archived={archivedProjects} />
       </Column>
 
       <Column>

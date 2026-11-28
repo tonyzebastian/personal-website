@@ -571,6 +571,23 @@ html:not([data-playground='list']) .playground-list {
     opacity: 1;
   }
 }
+/* The archived side projects fold open under the current ones */
+.side-archive {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms var(--ease-snappy),
+    opacity 200ms var(--ease-snappy);
+}
+.side-archive[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-archive {
+    transition: none;
+  }
+}
 .view-toggle button {
   color: color-mix(in srgb, var(--body) 70%, transparent);
   text-decoration: underline 1px transparent;
