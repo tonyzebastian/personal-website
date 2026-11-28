@@ -90,6 +90,7 @@ export default async function CompanyPage({ params }) {
                 title="A closer look at the work"
                 meta={`${job.period} · ${workPage.projects.length} case studies`}
                 excerpt={workPage.summary}
+                show="excerpt"
               />
             )}
             {caseStudies.map((item) => (
@@ -99,6 +100,7 @@ export default async function CompanyPage({ params }) {
                 title={item.title}
                 meta={item.meta ?? 'Case study'}
                 excerpt={item.summary ?? item.description}
+                show="excerpt"
               />
             ))}
             {job.related?.map((item) => (
