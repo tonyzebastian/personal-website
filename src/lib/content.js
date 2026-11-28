@@ -351,8 +351,8 @@ export const dalalPrintsPage = {
 // Instagram link. The About page keeps its own short `junymade` above.
 export const junyMadePage = {
   paragraphs: [
-    "Juny Made is an art studio I run with my partner. We're both into art, just different kinds, and she'd been doing embroidery on hoops for a while. Then we came across someone stitching on paper and wanted to try it. We loved how it felt, orders started coming in, we started a page, and slowly it grew into a studio.",
-    'Most of what we make now is hand embroidery on photos. When someone sends us a photo, I work on the design: what we could create from it and how it should look. We shape the idea together, then print it, and she takes over. She picks the stitches and brings it to life by hand. Then we pack it up and send it off.',
+    "Juny Made is an art studio I run with my partner. We're both into art, just different kinds. I'm an illustrator and painter, and she's the crafty one. Juny is our way of bringing the two together, and we call it our first baby.",
+    "Most of what we make now is embroidery on photos. You send us a memory you want to keep, and we stitch it into a piece of art you can hold on to. I mostly work on the design and ideas, and she picks the stitches and brings it to life by hand.",
   ],
   steps: [
     { title: 'The photo', caption: 'Where it starts: a photo someone sends us.' },

@@ -80,7 +80,12 @@ function Clip({ video, title, hint }) {
   const headingId = `clip-${video.split('/').pop().replace(/\W/g, '-')}`;
   return (
     <section aria-labelledby={headingId} className="group/item flex flex-col gap-2">
-      <div className="overflow-hidden rounded-xl bg-body/[0.03]" style={{ aspectRatio: '4 / 3' }}>
+      {/* A hairline over the edge, so clips with white frames still read
+          against the page (like the film covers). */}
+      <div
+        className="relative overflow-hidden rounded-xl bg-body/[0.03] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]"
+        style={{ aspectRatio: '4 / 3' }}
+      >
         <AutoVideo src={video} aria-label={title} pauseOnScroll className="size-full object-cover" />
       </div>
       <div className="flex min-h-8 items-center">
