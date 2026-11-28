@@ -322,7 +322,7 @@ function PeekList({ items }) {
           onPointerMove={track}
           onPointerLeave={hide}
         >
-          <Row href={item.href} title={item.title} meta={[item.kind]} />
+          <Row href={item.href} title={item.title} meta={[item.kind]} newTab={item.external} />
         </div>
       ))}
       {mounted &&

@@ -10,9 +10,10 @@ import { PanelLink } from '@/components/panel/ActivePath';
 // short with an ellipsis. Internal links open in the panel without scrolling
 // the list, and the row whose page is open in the panel stays highlighted.
 //   href      internal path, external URL, or nothing for a plain row
+//   newTab    open even an internal path in a new tab, with the ↗
 //   meta      strings shown on the right; the last one reads strongest
-export default function Row({ href, icon, title, meta = [] }) {
-  const isExternal = href?.startsWith('http');
+export default function Row({ href, icon, title, meta = [], newTab = false }) {
+  const isExternal = newTab || href?.startsWith('http');
   const details = meta.filter(Boolean);
   const hasIcon = icon !== undefined;
 

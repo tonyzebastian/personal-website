@@ -51,7 +51,7 @@ export default function HomeList() {
         <Playground
           items={playground.map((item) => ({
             href: item.type === 'link' ? item.href : `/playground/${item.slug}`,
-            external: item.type === 'link',
+            external: item.type === 'link' || item.newTab,
             title: item.title,
             kind: item.kind,
             size: item.size,

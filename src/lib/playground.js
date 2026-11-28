@@ -31,15 +31,17 @@ export const playground = [
   {
     slug: 'flock-in-flight',
     immersive: true,
+    // Its card opens the game straight in a new tab, not the side panel.
+    newTab: true,
     title: 'Flock in Flight',
     kind: 'Interactive',
-    tagline: 'Press and hold to fly faster',
+    tagline: 'Expand to play',
     type: 'single',
     piece: 'flock-in-flight',
     fill: true,
     size: 'wide',
-    cover: { image: '/playground/covers/flock-in-flight.webp', aspect: '350 / 394' },
-    description: 'A flock of birds gliding over landscapes that slowly change beneath them. Press and hold to fly faster.',
+    cover: { video: '/playground/covers/flock-in-flight.mp4', aspect: '2 / 1' },
+    description: 'Lead a flock of birds across a painted 3D landscape. Steer around aircraft, balloons and hawks, and dive under storms.',
   },
   {
     slug: 'in-motion',
