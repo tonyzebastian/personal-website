@@ -10,6 +10,9 @@ import { ArrowCounterClockwise, ArrowsOutSimple, Pause, Play, SpeakerHigh, Speak
 //            YouTube's thumbnail, filling the frame edge to edge under a grain
 //            (`.poster-grain`), with a small play button: a dark green arrow on
 //            a 40% white disc that turns 80% on hover.
+//   vimeo    { id, hash } of a Vimeo video to play instead (needs a poster);
+//            its player loads on click, without tracking (dnt)
+//   aspect   the frame's width / height when it isn't 16:9 (e.g. 1600 / 1036)
 //   src      a video file of our own to play instead of YouTube (needs a
 //            poster): the cover swaps to it with our own controls (see
 //            OwnVideo and VideoSurface below)
@@ -18,11 +21,19 @@ import { ArrowCounterClockwise, ArrowsOutSimple, Pause, Play, SpeakerHigh, Speak
 const FRAME =
   'group/frame relative aspect-video w-full overflow-hidden rounded-xl bg-body/[0.06] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]';
 
-export default function YouTubeEmbed({ id, src, title, poster }) {
+export default function YouTubeEmbed({ id, src, vimeo, title, poster, aspect }) {
   const [playing, setPlaying] = useState(false);
 
   const player = src ? (
     <OwnVideo src={src} title={title} />
+  ) : vimeo ? (
+    <iframe
+      src={`https://player.vimeo.com/video/${vimeo.id}?h=${vimeo.hash}&autoplay=1&dnt=1&title=0&byline=0&portrait=0`}
+      title={title}
+      allow="autoplay; fullscreen; picture-in-picture"
+      allowFullScreen
+      className="absolute inset-0 size-full"
+    />
   ) : (
     <iframe
       src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
@@ -33,9 +44,11 @@ export default function YouTubeEmbed({ id, src, title, poster }) {
     />
   );
 
+  const shape = aspect ? { aspectRatio: aspect } : undefined;
+
   if (poster) {
     return (
-      <div className={FRAME}>
+      <div className={FRAME} style={shape}>
         {playing ? (
           player
         ) : (
@@ -66,7 +79,7 @@ export default function YouTubeEmbed({ id, src, title, poster }) {
   }
 
   return (
-    <div className={FRAME}>
+    <div className={FRAME} style={shape}>
       {playing ? (
         player
       ) : (
