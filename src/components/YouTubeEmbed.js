@@ -9,10 +9,19 @@ import { Play } from '@phosphor-icons/react';
 //            YouTube's thumbnail, filling the frame edge to edge under a grain
 //            (`.poster-grain`), with a small play button: a dark green arrow on
 //            a 40% white disc that turns 80% on hover.
-export default function YouTubeEmbed({ id, title, poster }) {
+//   src      a video file of our own to play instead of YouTube (needs a
+//            poster): the cover swaps to it with the browser's controls
+// The frame, with a hairline drawn over its edge (above the cover and the
+// player) so a near-white frame still reads against the page.
+const FRAME =
+  'relative aspect-video w-full overflow-hidden rounded-xl bg-body/[0.06] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]';
+
+export default function YouTubeEmbed({ id, src, title, poster }) {
   const [playing, setPlaying] = useState(false);
 
-  const player = (
+  const player = src ? (
+    <video src={src} title={title} controls autoPlay playsInline className="absolute inset-0 size-full bg-black object-contain" />
+  ) : (
     <iframe
       src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`}
       title={title}
@@ -24,7 +33,7 @@ export default function YouTubeEmbed({ id, title, poster }) {
 
   if (poster) {
     return (
-      <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-body/[0.06]">
+      <div className={FRAME}>
         {playing ? (
           player
         ) : (
@@ -55,7 +64,7 @@ export default function YouTubeEmbed({ id, title, poster }) {
   }
 
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-body/[0.06]">
+    <div className={FRAME}>
       {playing ? (
         player
       ) : (

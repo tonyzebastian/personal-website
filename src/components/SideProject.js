@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation';
 import { sideProjects, junyMadePage, dalalPrintsPage, tonyMakeFilmsPage } from '@/lib/content';
 import PanelPage, { STRETCH_TEXT } from '@/components/panel/PanelPage';
 import PhotoGrid from '@/components/PhotoGrid';
+import LinkedText from '@/components/LinkedText';
+import YouTubeEmbed from '@/components/YouTubeEmbed';
 import PosterWall from '@/components/PosterWall';
 
 // One side project, opened from the home "Side projects" list: Dalal Prints
@@ -40,7 +42,7 @@ export default function SideProject({ slug }) {
         <div className={`flex flex-col gap-6 ${STRETCH_TEXT}`}>
           {dalalPrintsPage.paragraphs.map((text) => (
             <p key={text} className="text-[18px]">
-              {text}
+              <LinkedText text={text} links={dalalPrintsPage.links} />
             </p>
           ))}
         </div>
@@ -67,7 +69,7 @@ export default function SideProject({ slug }) {
       title={item.title}
       meta={[item.kind]}
       {...(slug === 'juny-made' && { href: junyMadePage.instagram, linkLabel: 'Instagram' })}
-      {...(slug === 'tony-make-films' && { href: tonyMakeFilmsPage.instagram, linkLabel: '@tony.make.films on Instagram' })}
+      {...(slug === 'tony-make-films' && { href: tonyMakeFilmsPage.instagram, linkLabel: 'Instagram' })}
     >
       {slug === 'juny-made' ? (
         <JunyMade />
@@ -122,8 +124,9 @@ function JunyMade() {
   );
 }
 
-// Tony Make Films: why I make films, then the films so far. Each plays in
-// place with the browser's controls and loads nothing until played.
+// Tony Make Films: why I make films, then the films so far. Each shows a
+// still from the film with a play button (like the AVRL video) and loads
+// the video only when played.
 function TonyMakeFilms() {
   const { paragraphs, films } = tonyMakeFilmsPage;
   return (
@@ -132,24 +135,19 @@ function TonyMakeFilms() {
         <p key={text} className="text-[18px]">{text}</p>
       ))}
 
-      <section aria-labelledby="films-so-far" className="mt-4 flex flex-col gap-4">
-        <h2 id="films-so-far">Films so far</h2>
+      <section aria-label="Films" className="mt-4 flex flex-col gap-4">
         <ul className="flex flex-col gap-8">
           {films.map((film) => (
             <li key={film.src} className="flex flex-col gap-2">
-              <video
-                src={film.src}
-                poster={film.poster}
-                controls
-                playsInline
-                preload="none"
-                aria-label={film.title}
-                className="aspect-video w-full rounded-xl bg-body/[0.04] object-cover"
-              />
-              <div className="flex flex-col">
+              <YouTubeEmbed src={film.src} poster={film.poster} title={film.title} />
+              {/* One line, like the Playground pieces: name | caption. */}
+              <p className="flex min-h-8 items-center">
                 <span className="font-medium text-ink">{film.title}</span>
+                <span aria-hidden className="px-2.5 text-body/25">
+                  |
+                </span>
                 <span className="text-body/70">{film.caption}</span>
-              </div>
+              </p>
             </li>
           ))}
         </ul>

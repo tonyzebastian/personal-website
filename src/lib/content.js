@@ -339,6 +339,8 @@ export const dalalPrintsPage = {
     "Dalal Prints is a series of posters for Indian companies' earnings calls. The idea came from Quartr's posters for US companies, and I wanted to see how they would look for Indian ones.",
     "Dalal comes from Dalal Street, the name everyone uses for India's stock market. Prints, because each one is a poster that holds a single quarter still.",
   ],
+  // Words in the paragraphs that link out (LinkedText).
+  links: { Quartr: 'https://x.com/Quartr_App' },
   x: 'https://x.com/dalalprints',
 };
 
@@ -371,15 +373,12 @@ export const junyMadePage = {
 // the films so far (the ones from the old standalone /film page), each playing in place.
 export const tonyMakeFilmsPage = {
   paragraphs: [
-    "Tony Make Films is where I tell stories with a camera. It began with the films I was already making on my own: travel diaries, a live gig, a short introduction. Now I want to make them with more care for the story.",
-    "I think telling a story well is one of the things AI still isn't good at. It's also the best way I've found to get an idea across and reach more people.",
-    "So these films are slow and intentional. Each one starts as a script I record and listen to before I plan a single shot, and each has a character, and a bit of me, in it.",
+    "I believe storytelling, and the perspective you bring to it through your own experiences, is the one skill that will stand the test of time. It's what sets you apart from a machine that can crank out a copy of anything in an instant.",
+    "My goal with this is to make slow, intentional stories that people can relate to. Stories that can bring a smile to their faces and help them slow down.",
   ],
   films: [
-    { title: 'Personal introduction', caption: 'An animated introduction for my design portfolio.', src: '/hero_video.mp4', poster: '/side-projects/films/introduction.webp' },
-    { title: 'A day trip to Yosemite', caption: 'A solo travel film, Yosemite through my lens.', src: '/images/film/Yosemite.mp4', poster: '/side-projects/films/yosemite.webp' },
-    { title: 'You, me & Kodaikanal', caption: 'A video diary from Kodaikanal, made with my partner.', src: '/images/film/kodaikanal.mp4', poster: '/side-projects/films/kodaikanal.webp' },
-    { title: 'Algorythm, live in Bengaluru', caption: "Algorythm's 2025 show at Phoenix Marketcity.", src: '/images/film/algorythm.mp4', poster: '/side-projects/films/algorythm.webp' },
+    { title: 'Personal introduction', caption: 'Animated, for my design portfolio', src: '/hero_video.mp4', poster: '/side-projects/films/introduction.webp' },
+    { title: 'You, me & Kodaikanal', caption: 'A video diary, made with my partner', src: '/images/film/kodaikanal.mp4', poster: '/side-projects/films/kodaikanal.webp' },
   ],
   instagram: 'https://www.instagram.com/tony.make.films/',
 };
