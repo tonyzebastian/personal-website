@@ -148,7 +148,7 @@ export const playground = [
     tagline: 'Little isometric scenes, mostly made with the Colorfigures skill',
     links: { Colorfigures: 'https://april-zhu.com/colorfigures' },
     type: 'group',
-    cover: { image: '/playground/covers/pocket-worlds.webp', aspect: '560 / 630' },
+    cover: { video: '/playground/covers/pocket-worlds.mp4', aspect: '1 / 1' },
     description: 'Hand-inked isometric scenes where everyone is mid-motion, made mostly with the Colorfigures skill for Claude.',
     items: [
       {
@@ -168,6 +168,12 @@ export const playground = [
         title: 'Physiotherapy Studio',
         hint: 'A busy session at the studio',
         description: 'A physiotherapy studio in the middle of a busy session.',
+      },
+      {
+        id: 'house-through-time',
+        title: 'A House Through Time',
+        hint: 'Drag the ruler through the ages',
+        description: 'One plot of land from the Stone Age to the far future, nine ages in all, each arriving with its own transition. Drag or click the ruler to move through time.',
       },
     ],
   },

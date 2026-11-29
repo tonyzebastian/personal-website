@@ -32,6 +32,7 @@ export const PIECES = {
   'swimming-pool': { Component: isometric('SwimmingPool'), aspect: '16 / 10' },
   'centre-court': { Component: isometric('CentreCourt'), aspect: '16 / 10' },
   'physio-studio': { Component: isometric('PhysioStudio'), aspect: '16 / 10' },
+  'house-through-time': { Component: isometric('HouseThroughTime'), aspect: '16 / 10' },
 
   'mosaic-image-lab': {
     Component: piece(() => import('./mosaic/ImageLabStudio')),

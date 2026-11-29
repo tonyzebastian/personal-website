@@ -20,6 +20,11 @@ const SCENES = {
   },
   "swimming-pool": { src: "/playground/isometric/swimming-pool.html", title: "Swimming Pool", paper: "#f2eaf0" },
   "centre-court": { src: "/playground/isometric/tennis-stadium.html", title: "Centre Court", paper: "#f7f5f0" },
+  "house-through-time": {
+    src: "/playground/isometric/house-through-time.html",
+    title: "A House Through Time",
+    paper: "#f2efe7",
+  },
 };
 
 // Sets the scene's background inside its page (same origin), keeping the
@@ -108,3 +113,4 @@ const sceneFor = (id) =>
 export const PhysioStudio = sceneFor("physio-studio");
 export const SwimmingPool = sceneFor("swimming-pool");
 export const CentreCourt = sceneFor("centre-court");
+export const HouseThroughTime = sceneFor("house-through-time");
