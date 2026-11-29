@@ -339,6 +339,7 @@ export default function Wall({
     <>
       <div
         ref={viewRef}
+        data-lenis-prevent
         tabIndex={0}
         aria-label={label}
         className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-canvas outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-dragging:cursor-grabbing"

@@ -13,6 +13,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dialkit": "1.4.2",
+    "lenis": "^1.3.29",
     "motion": "^12.23.6",
     "next": "~15.5.9",
     "progressive-blur": "^1.0.0",

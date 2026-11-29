@@ -11,6 +11,7 @@ import FrozenRouter from './FrozenRouter';
 import PanelBlur from './PanelBlur';
 import PanelHeader from './PanelHeader';
 import PanelSkeleton from './PanelSkeleton';
+import useSmoothScroll from './useSmoothScroll';
 import { CONTENT_EXIT, CONTENT_FADE, PANEL_SHARE, PANEL_SLIDE, SKELETON_DELAY, SPLIT_FROM } from './config';
 
 // The sheet (and its dialog code) is only needed on narrow screens.
@@ -290,6 +291,29 @@ export default function SiteShell({
     node.focus({ preventScroll: true });
   }, []);
 
+  // Smooth wheel scrolling (useSmoothScroll) on reading pages: the home list,
+  // and musings, jobs, case studies and side projects in the panel or the
+  // full-page view. Playground pieces and pages that fill keep native scrolling.
+  const [listScroller, setListScroller] = useState(null);
+  const [panelScroller, setPanelScroller] = useState(null);
+  const listScrollerRef = useCallback((node) => {
+    listRef.current = node;
+    setListScroller(node);
+  }, []);
+  const panelRef = useCallback(
+    (node) => {
+      focusOnMount(node);
+      // Motion calls this with null once an outgoing page has faded out, after
+      // the new one arrived, so only arrivals count (closing is covered by open).
+      if (node) setPanelScroller(node);
+    },
+    [focusOnMount],
+  );
+  const readable = (path) => !path.startsWith('/playground') && !fillPaths.includes(path);
+  useSmoothScroll(showFullPage || isDesktop === null ? null : isDesktop ? listScroller : 'window', { reduceMotion });
+  useSmoothScroll(open && isDesktop && readable(pendingPath ?? pathname) ? panelScroller : null, { reduceMotion });
+  useSmoothScroll(showFullPage && readable(pathname) ? 'window' : null, { reduceMotion });
+
   if (showFullPage) {
     // Pages that fill (tools like the drawing wall) take the whole screen
     // below a Back link; the rest scroll as a normal page.
@@ -321,12 +345,14 @@ export default function SiteShell({
           {/* The list carries the surface itself: as a container it is its own
               layer, so the hero image can only blend with what is inside it.
               On wide screens it sits 16px in from the top and bottom, like the
-              panel, so its scrollbar spans the same height. */}
+              panel, so its scrollbar spans the same height. It is positioned so
+              absolute bits inside (sr-only labels) stay in it rather than
+              hanging below the window and giving the page a second scrollbar. */}
           <div
-            ref={listRef}
+            ref={listScrollerRef}
             tabIndex={-1}
             data-panel-open={open ? '' : undefined}
-            className="@container surface-canvas scrollbar-minimal min-w-0 flex-1 overflow-x-clip outline-none lg:my-4 lg:overflow-y-auto"
+            className="@container surface-canvas scrollbar-minimal relative min-w-0 flex-1 overflow-x-clip outline-none lg:my-4 lg:overflow-y-auto"
           >
             <ActivePathContext value={activePath}>{list}</ActivePathContext>
           </div>
@@ -360,7 +386,7 @@ export default function SiteShell({
                       {open && hasContent && (
                         <m.div
                           key={contentKey}
-                          ref={focusOnMount}
+                          ref={panelRef}
                           data-loading={skeleton ? '' : undefined}
                           tabIndex={-1}
                           initial={{ opacity: 0 }}

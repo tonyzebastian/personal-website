@@ -1061,3 +1061,16 @@ html[data-square-cursor] * {
   color: color-mix(in srgb, var(--body) 80%, transparent);
   font-style: italic;
 }
+
+/* Lenis (smooth wheel scrolling on the home list, useSmoothScroll.js): it
+   drives the scroll itself, so the browser's own smoothing has to stand down. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
