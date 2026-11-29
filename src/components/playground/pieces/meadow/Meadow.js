@@ -1892,7 +1892,9 @@ const Meadow = forwardRef(function Meadow({ values, logoUrl, stoneUrl, onNotice 
     let last = performance.now();
     // Adaptive quality ladder: [render scale, painterly-pass scale multiplier]. When frames run slow it steps down
     // one rung (painterly quality is given up before resolution); when there is headroom it steps back up.
-    const LADDER = [[1, 1], [0.9, 1], [0.85, 0.7], [0.75, 0.5], [0.65, 0.35], [0.55, 0]];
+    // Stops at 85%: the cost is mostly the blades, not the pixels, so going lower barely sped
+    // frames up but broke the thin grass into crawling, flickering pixels a few seconds in.
+    const LADDER = [[1, 1], [0.9, 1], [0.85, 0.7]];
     let ema = 16, frames = 0, cooldown = 0, level = 0;
     let adv = [0, 0], laneT = 0;   // pattern drift and lane clock, integrated so changes in direction or speed never jump or race
 

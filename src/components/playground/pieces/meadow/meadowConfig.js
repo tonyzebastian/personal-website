@@ -10,22 +10,41 @@ export const MEADOW_ASPECTS = {
 };
 
 // Moods: each one is a set of light, air and grade values written into the dials when it is picked.
-// "golden" is also what the defaults below describe.
+// "golden" is also what the defaults below describe. Moods also carry the grass's shape and
+// colour, so switching between them (green is lusher and swirlier) is a full change of look.
 export const MEADOW_MOODS = {
   golden: {
-    light: { sunAzimuth: -52, sunElevation: 15, sunColor: '#ffc88c', sunlight: 1.7, ambient: 1, skyColor: '#5b7399', backlight: 1.6, backlightColor: '#d6b23c', cloudShadow: 0.42 },
+    light: { sunAzimuth: -52, sunElevation: 15, sunColor: '#ffc88c', sunlight: 1.7, ambient: 1, skyColor: '#5b7399', backlight: 1.6, backlightColor: '#d6b23c', cloudShadow: 0.42, sheen: 0.05, gustSheen: 0.45 },
     atmosphere: { haze: 0.38, hazeColor: '#b79a86', mist: 0.3, mistColor: '#e8c9a4', motes: 0.35 },
     post: { exposure: 1.12, bloom: 0.5, saturation: 0.95, tone: 0.6, shadowTint: '#a9b9ff', highlightTint: '#ffdcae', vignette: 0.28 },
+    color: { meadow: '#4c6a26', fresh: '#7a8e34', cool: '#3a5c3a', tip: '#c9c06e', seedHead: '#d9b064', saturation: 0.8, dryTips: 1 },
+    grass: { height: 1, width: 1, curl: 1 },
+    wind: { baseBend: 0.8 },
+    lanes: { width: 1, swing: 1.7, swirls: 1.5, brightness: 0.1 },
+    growth: { tuftSize: 1, bladesPerTuft: 70, dryTufts: 0.06 },
+    flowers: { density: 0.6 },
   },
   dusk: {
-    light: { sunAzimuth: -64, sunElevation: 7, sunColor: '#ff8f66', sunlight: 1.05, ambient: 1.4, skyColor: '#4a5f9c', backlight: 1.2, backlightColor: '#c98a4a', cloudShadow: 0.3 },
+    light: { sunAzimuth: -64, sunElevation: 7, sunColor: '#ff8f66', sunlight: 1.05, ambient: 1.4, skyColor: '#4a5f9c', backlight: 1.2, backlightColor: '#c98a4a', cloudShadow: 0.3, sheen: 0.05, gustSheen: 0.45 },
     atmosphere: { haze: 0.5, hazeColor: '#6c7aa0', mist: 0.5, mistColor: '#aab4d6', motes: 0.25 },
     post: { exposure: 1.08, bloom: 0.6, saturation: 0.85, tone: 0.85, shadowTint: '#8fa6ff', highlightTint: '#ffc9b0', vignette: 0.36 },
+    color: { meadow: '#4c6a26', fresh: '#7a8e34', cool: '#3a5c3a', tip: '#c9c06e', seedHead: '#d9b064', saturation: 0.8, dryTips: 1 },
+    grass: { height: 1, width: 1, curl: 1 },
+    wind: { baseBend: 0.8 },
+    lanes: { width: 1, swing: 1.7, swirls: 1.5, brightness: 0.1 },
+    growth: { tuftSize: 1, bladesPerTuft: 70, dryTufts: 0.06 },
+    flowers: { density: 0.6 },
   },
-  overcast: {
-    light: { sunAzimuth: -30, sunElevation: 55, sunColor: '#e9eef2', sunlight: 0.5, ambient: 1.35, skyColor: '#8794a0', backlight: 0.5, backlightColor: '#a9b86a', cloudShadow: 0.8 },
-    atmosphere: { haze: 0.55, hazeColor: '#aab4b8', mist: 0.6, mistColor: '#d5dbde', motes: 0.1 },
-    post: { exposure: 0.95, bloom: 0.25, saturation: 0.8, tone: 0.5, shadowTint: '#b4c4d8', highlightTint: '#eef2f0', vignette: 0.3 },
+  green: {
+    light: { sunAzimuth: -52, sunElevation: 28, sunColor: '#fff1d6', sunlight: 1.4, ambient: 1, skyColor: '#5b7399', backlight: 1, backlightColor: '#c9dc8a', cloudShadow: 0.25, sheen: 0.12, gustSheen: 0.5 },
+    atmosphere: { haze: 0.2, hazeColor: '#a3b48e', mist: 0.15, mistColor: '#e8c9a4', motes: 0.1 },
+    post: { exposure: 1, bloom: 0.3, saturation: 0.9, tone: 0.3, shadowTint: '#a9b9ff', highlightTint: '#fff0d0', vignette: 0.2 },
+    color: { meadow: '#3d6b22', fresh: '#5f8a32', cool: '#2f5a2c', tip: '#9fbb68', seedHead: '#c8c77a', saturation: 0.95, dryTips: 0.4 },
+    grass: { height: 1.3, width: 0.85, curl: 1.6 },
+    wind: { baseBend: 1.2 },
+    lanes: { width: 1.4, swing: 2.2, swirls: 2.2, brightness: 0.14 },
+    growth: { tuftSize: 1.4, bladesPerTuft: 100, dryTufts: 0.02 },
+    flowers: { density: 0.15 },
   },
 };
 
@@ -37,7 +56,7 @@ export const MEADOW_CONFIG = {
       options: [
         { value: 'golden', label: 'Golden hour' },
         { value: 'dusk', label: 'Blue dusk' },
-        { value: 'overcast', label: 'Overcast highland' },
+        { value: 'green', label: 'Green meadow' },
       ],
       default: 'golden',
     },
@@ -232,7 +251,7 @@ export const MEADOW_CONFIG = {
     shadowTint: '#a9b9ff',
     highlightTint: '#ffdcae',
     vignette: [0.28, 0, 0.6, 0.01],
-    grain: [0.04, 0, 0.15, 0.005],
+    grain: [0, 0, 0.15, 0.005],          // film grain, redrawn 24 times a second: off, as it reads as flicker over the fine grass
   },
   paint: {
     _collapsed: true,
