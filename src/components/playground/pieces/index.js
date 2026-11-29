@@ -45,5 +45,6 @@ export const PIECES = {
     aspectClass: 'aspect-[4/5] @xl:aspect-[4/3]',
     bare: true,
   },
+  'windy-meadow': { Component: piece(() => import('./meadow/WindyMeadow')), aspect: '7 / 5', bare: true },
   'school-of-fish': { Component: piece(() => import('./fish/Aquarium')), aspect: '4 / 3', bare: true },
 };
