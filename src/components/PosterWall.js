@@ -17,6 +17,8 @@ const ITEMS = posters.map((poster) => ({
   width: poster.width,
   height: poster.height,
   title: `${poster.company}, ${poster.season}`,
+  name: poster.company,
+  note: poster.season,
   alt: `Dalal Prints poster for ${poster.company}'s ${poster.season} earnings call`,
 }));
 

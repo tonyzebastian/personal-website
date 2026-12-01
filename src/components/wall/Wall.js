@@ -13,12 +13,18 @@ import { cn } from '@/lib/utils';
 // endlessly: every column is its own never-ending stack of all the images (in
 // a fixed order, starting at a different point per column), so any image's
 // position is arithmetic and only the ones near the screen are rendered. The
-// visible area holds one layer moved with a single translate; React
-// re-renders only when the set of visible images changes. Released, the wall
-// glides on and slows with friction (about 5% a frame at 60fps, scaled by
-// the time that passed). A wheel or trackpad pans it too; a click opens the
-// image in a viewer that steps through them all (365 Days of Drawing).
-//   items        [{ key, thumb, large, width, height, title, alt }]
+// visible area holds one layer moved with a single transform; React
+// re-renders only when the set of visible images changes.
+// How it moves, after 197historiasilustradas.com: the layer drifts a little
+// against the mouse, and pressing and holding (or starting to drag) zooms it
+// out until released. Everything eases towards a target each frame. Thrown,
+// the target glides on and slows with friction (about 5% a frame at 60fps).
+// The drift holds still during a drag, so it doesn't fight the hand, and
+// carries on from where it was afterwards. A wheel or trackpad pans it too; a
+// click opens the image in a viewer that steps through them all. With reduced
+// motion there is no drift, zoom or glide.
+//   items        [{ key, thumb, large, width, height, title, alt, name, note }]
+//                name sits above the image on the left, the optional note on the right
 //   collection   the name shown beside an item's title in the viewer
 //   card         optional intro card's content: a square two columns wide
 //                that the wall starts centred on (without one, the wall
@@ -33,9 +39,17 @@ import { cn } from '@/lib/utils';
 //   stagger      shifts columns down by different amounts, so a wall of
 //                same-sized images doesn't line up in rows
 
-const GAP = 12; // between columns and between images
+const GAP_X = 36; // between columns
+const GAP_Y = 32; // between an image and the next one's caption
+const CAPTION = 24; // the line above each image, with the space under it
 const FRICTION = 0.95; // velocity kept per 60fps frame while gliding
 const FRAME = 1000 / 60;
+const FOLLOW = 0.16; // share of the way to the target covered per 60fps frame
+const DRIFT_FOLLOW = 0.08; // the same, for the drift against the mouse
+const ZOOM_FOLLOW = 0.14; // and for the zoom
+const DRIFT = 1.6; // how far it drifts as the mouse crosses it, in column widths
+const ZOOM = 0.8; // size while held
+const HOLD = 300; // ms pressed before it counts as a hold
 const OVERSCAN = 240; // px drawn beyond each edge
 const MAX_SPEED = 3; // px per ms, so a flick can't fling the wall miles
 
@@ -44,14 +58,14 @@ const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 
 function makeLayout(items, width, preferredStep, spread, stagger, hasCard) {
   const count = items.length;
-  const pitch = width + GAP;
+  const pitch = width + GAP_X;
   let step = preferredStep;
   while (gcd(step, count) !== 1) step++;
   const sequence = Array.from({ length: count }, (_, k) => mod(k * step, count));
   const heightOf = (index) => Math.round((width * items[index].height) / items[index].width);
   // starts[n]: where the nth image of a lap begins; lap: one lap's height.
   const starts = [0];
-  for (const index of sequence) starts.push(starts[starts.length - 1] + heightOf(index) + GAP);
+  for (const index of sequence) starts.push(starts[starts.length - 1] + CAPTION + heightOf(index) + GAP_Y);
   const lap = starts[count];
   const top = (n) => Math.floor(n / count) * lap + starts[mod(n, count)];
   const offset = (column) => mod(column * spread, count);
@@ -63,9 +77,9 @@ function makeLayout(items, width, preferredStep, spread, stagger, hasCard) {
   // The intro card: a square two columns wide over columns 0 and 1. It sits
   // where both columns' images end almost level (the closest pair of
   // boundaries in the middle of a lap), so no gap shows above it; below it
-  // both columns carry on after one GAP. split: each column's first position
+  // both columns carry on after one GAP_Y. split: each column's first position
   // below the card; push: how far that and the rest move down.
-  const size = width * 2 + GAP;
+  const size = width * 2 + GAP_X;
   const height = size;
   const card = (() => {
     if (!hasCard) return { y: 0, size: 0, height: 0, split: {}, push: {} };
@@ -90,7 +104,7 @@ function makeLayout(items, width, preferredStep, spread, stagger, hasCard) {
       size,
       height,
       split: { 0: best.na, 1: best.nb },
-      push: { 0: y - best.ya + height + GAP, 1: y - best.yb + height + GAP },
+      push: { 0: y - best.ya + height + GAP_Y, 1: y - best.yb + height + GAP_Y },
     };
   })();
 
@@ -123,7 +137,7 @@ function makeLayout(items, width, preferredStep, spread, stagger, hasCard) {
       if (split !== undefined && n >= split) n = Math.max(split, positionAt(y0 - down - push + base));
       for (; yOf(n) <= y1; n++) {
         const index = sequence[mod(n, count)];
-        shown.push({ key: `${column}:${n - shift}`, column, y: yOf(n), index, height: heightOf(index) });
+        shown.push({ key: `${column}:${n - shift}`, column, y: yOf(n), index, height: CAPTION + heightOf(index) });
       }
     }
     return shown;
@@ -156,8 +170,14 @@ export default function Wall({
   const { pitch, card, visible } = layout;
   const viewRef = useRef(null);
   const worldRef = useRef(null);
-  // Pan offset and motion live in a ref; only the visible images are state.
-  const motion = useRef({ x: 0, y: 0, vx: 0, vy: 0, drag: null, moved: false, frame: 0, last: 0, width: 0, height: 0 });
+  // Everything that moves lives in a ref; only the visible images are state.
+  // x, y: the pan, easing to tx, ty; dx, dy: the drift, easing to dtx, dty.
+  const motion = useRef({
+    x: 0, y: 0, tx: 0, ty: 0, vx: 0, vy: 0,
+    dx: 0, dy: 0, dtx: 0, dty: 0,
+    scale: 1, zoom: 1,
+    drag: null, moved: false, frame: 0, last: 0, width: 0, height: 0,
+  });
   const [shown, setShown] = useState([]);
   const [open, setOpen] = useState(null); // index into items, or null
 
@@ -166,17 +186,21 @@ export default function Wall({
     const state = motion.current;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Moves the layer and, when the set of visible images changes, updates
-    // it (compared by key, so most frames cause no render).
+    // Moves the layer (zoomed about the middle of the view) and, when the set
+    // of visible images changes, updates it (compared by key, so most frames
+    // cause no render).
     let keys = '';
     const apply = () => {
-      worldRef.current.style.transform = `translate3d(${state.x}px, ${state.y}px, 0)`;
-      const next = visible(
-        -state.x - OVERSCAN,
-        state.width - state.x + OVERSCAN,
-        -state.y - OVERSCAN,
-        state.height - state.y + OVERSCAN,
-      );
+      const { scale, width: w, height: h } = state;
+      const px = state.x + state.dx;
+      const py = state.y + state.dy;
+      const cx = w / 2;
+      const cy = h / 2;
+      worldRef.current.style.transform =
+        `translate3d(${cx + (px - cx) * scale}px, ${cy + (py - cy) * scale}px, 0) scale(${scale})`;
+      const reachX = cx / scale + OVERSCAN;
+      const reachY = cy / scale + OVERSCAN;
+      const next = visible(cx - px - reachX, cx - px + reachX, cy - py - reachY, cy - py + reachY);
       const nextKeys = next.map((item) => item.key).join();
       if (nextKeys !== keys) {
         keys = nextKeys;
@@ -184,105 +208,165 @@ export default function Wall({
       }
     };
 
-    const glide = (now) => {
+    const tick = (now) => {
       const dt = Math.min(now - state.last, 64);
       state.last = now;
-      state.x += state.vx * dt;
-      state.y += state.vy * dt;
-      const keep = FRICTION ** (dt / FRAME);
-      state.vx *= keep;
-      state.vy *= keep;
+      const frames = dt / FRAME;
+      if (!state.drag) {
+        state.tx += state.vx * dt;
+        state.ty += state.vy * dt;
+        state.vx *= FRICTION ** frames;
+        state.vy *= FRICTION ** frames;
+      }
+      let busy = !state.drag && Math.hypot(state.vx, state.vy) > 0.01;
+      const ease = (key, target, rate, rest) => {
+        const left = target - state[key];
+        if (reduceMotion || Math.abs(left) < rest) state[key] = target;
+        else {
+          state[key] += left * (1 - (1 - rate) ** frames);
+          busy = true;
+        }
+      };
+      ease('x', state.tx, FOLLOW, 0.05);
+      ease('y', state.ty, FOLLOW, 0.05);
+      ease('dx', state.dtx, DRIFT_FOLLOW, 0.05);
+      ease('dy', state.dty, DRIFT_FOLLOW, 0.05);
+      ease('scale', state.zoom, ZOOM_FOLLOW, 0.0005);
       apply();
-      if (Math.hypot(state.vx, state.vy) > 0.01) state.frame = requestAnimationFrame(glide);
-      else state.frame = 0;
+      state.frame = busy ? requestAnimationFrame(tick) : 0;
+    };
+    const wake = () => {
+      if (state.frame) return;
+      state.last = performance.now();
+      state.frame = requestAnimationFrame(tick);
     };
     const stopGlide = () => {
-      cancelAnimationFrame(state.frame);
-      state.frame = 0;
+      state.vx = 0;
+      state.vy = 0;
     };
 
     // Start centred on the intro card, or a little in from the top left.
-    const box = view.getBoundingClientRect();
-    state.width = box.width;
-    state.height = box.height;
-    state.x = card.size ? Math.round(box.width / 2 - card.size / 2) : -Math.round(pitch / 3);
-    state.y = card.size ? Math.round(box.height / 2 - card.y - card.height / 2) : -Math.round(pitch / 4);
+    state.width = view.clientWidth;
+    state.height = view.clientHeight;
+    state.x = card.size ? Math.round(state.width / 2 - card.size / 2) : -Math.round(pitch / 3);
+    state.y = card.size ? Math.round(state.height / 2 - card.y - card.height / 2) : -Math.round(pitch / 4);
+    state.tx = state.x;
+    state.ty = state.y;
     apply();
 
+    // The drift for a mouse at this point: none in the middle of the view.
+    const driftTo = (event) => {
+      const box = view.getBoundingClientRect();
+      state.dtx = -((event.clientX - box.left) / box.width - 0.5) * width * DRIFT;
+      state.dty = -((event.clientY - box.top) / box.height - 0.5) * width * DRIFT;
+    };
+    const drifts = (event) => event.pointerType === 'mouse' && !reduceMotion;
+
+    let holdTimer = 0;
+    // A hold or a drag: from here the press no longer opens an image.
+    const grab = () => {
+      clearTimeout(holdTimer);
+      state.moved = true;
+      view.setPointerCapture(state.drag.id);
+      view.dataset.dragging = '';
+      if (!reduceMotion) state.zoom = ZOOM;
+      wake();
+    };
+
     const onDown = (event) => {
-      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      if (state.drag || (event.button !== 0 && event.pointerType === 'mouse')) return;
       stopGlide();
-      state.vx = 0;
-      state.vy = 0;
+      state.tx = state.x;
+      state.ty = state.y;
       state.moved = false;
-      state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, ox: state.x, oy: state.y, t: performance.now() };
+      state.drag = { id: event.pointerId, x: event.clientX, y: event.clientY, t: performance.now() };
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(grab, HOLD);
     };
     const onMove = (event) => {
       const drag = state.drag;
-      if (!drag || drag.id !== event.pointerId) return;
+      if (!drag) {
+        if (!drifts(event)) return;
+        driftTo(event);
+        wake();
+        return;
+      }
+      if (drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.x;
       const dy = event.clientY - drag.y;
       if (!state.moved) {
         if (Math.hypot(dx, dy) < 4) return;
-        state.moved = true;
-        view.setPointerCapture(event.pointerId);
-        view.dataset.dragging = '';
+        grab();
       }
       const now = performance.now();
       const dt = Math.max(now - drag.t, 1);
-      const nx = drag.ox + dx;
-      const ny = drag.oy + dy;
+      // Zoomed out, the same hand movement covers more of the wall.
+      const mx = dx / state.scale;
+      const my = dy / state.scale;
       // Smoothed release velocity, in px per ms.
-      state.vx = state.vx * 0.2 + ((nx - state.x) / dt) * 0.8;
-      state.vy = state.vy * 0.2 + ((ny - state.y) / dt) * 0.8;
-      drag.t = now;
-      state.x = nx;
-      state.y = ny;
-      apply();
+      state.vx = state.vx * 0.2 + (mx / dt) * 0.8;
+      state.vy = state.vy * 0.2 + (my / dt) * 0.8;
+      Object.assign(drag, { t: now, x: event.clientX, y: event.clientY });
+      state.tx += mx;
+      state.ty += my;
+      wake();
     };
     const onUp = (event) => {
       const drag = state.drag;
       if (!drag || drag.id !== event.pointerId) return;
+      clearTimeout(holdTimer);
       state.drag = null;
+      state.zoom = 1;
       delete view.dataset.dragging;
       // A pause before letting go means no throw.
-      if (performance.now() - drag.t > 80 || reduceMotion) {
-        state.vx = 0;
-        state.vy = 0;
-      }
+      if (performance.now() - drag.t > 80 || reduceMotion) stopGlide();
       const speed = Math.hypot(state.vx, state.vy);
       if (speed > MAX_SPEED) {
         state.vx *= MAX_SPEED / speed;
         state.vy *= MAX_SPEED / speed;
       }
-      if (state.moved && (state.vx || state.vy)) {
-        state.last = performance.now();
-        state.frame = requestAnimationFrame(glide);
+      // The mouse is somewhere else now: move what the drift would add into
+      // the pan instead, so letting go doesn't shift the wall.
+      if (state.moved && drifts(event)) {
+        const { dx, dy } = state;
+        driftTo(event);
+        state.x += dx - state.dtx;
+        state.tx += dx - state.dtx;
+        state.y += dy - state.dty;
+        state.ty += dy - state.dty;
+        state.dx = state.dtx;
+        state.dy = state.dty;
       }
+      wake();
     };
     const onWheel = (event) => {
       event.preventDefault();
       stopGlide();
-      state.x -= event.deltaX;
-      state.y -= event.deltaY;
-      apply();
+      state.tx -= event.deltaX;
+      state.ty -= event.deltaY;
+      wake();
     };
-    // Clicks that ended a drag don't open an image.
+    // Clicks that ended a hold or a drag don't open an image (a keyboard
+    // "click", with no detail, always does).
     const onClick = (event) => {
-      if (state.moved) {
+      if (state.moved && event.detail) {
         event.stopPropagation();
         event.preventDefault();
-        state.moved = false;
       }
+      state.moved = false;
     };
     const onKey = (event) => {
       const move = { ArrowLeft: [pitch, 0], ArrowRight: [-pitch, 0], ArrowUp: [0, pitch], ArrowDown: [0, -pitch] }[event.key];
       if (!move || event.target !== view) return;
       event.preventDefault();
       stopGlide();
-      state.x += move[0];
-      state.y += move[1];
-      apply();
+      state.tx += move[0];
+      state.ty += move[1];
+      wake();
+    };
+    // A long press on touch holds the wall; it doesn't open a menu.
+    const onMenu = (event) => {
+      if (state.drag) event.preventDefault();
     };
 
     view.addEventListener('pointerdown', onDown);
@@ -292,6 +376,7 @@ export default function Wall({
     view.addEventListener('wheel', onWheel, { passive: false });
     view.addEventListener('click', onClick, true);
     view.addEventListener('keydown', onKey);
+    view.addEventListener('contextmenu', onMenu);
     const resize = new ResizeObserver(([entry]) => {
       state.width = entry.contentRect.width;
       state.height = entry.contentRect.height;
@@ -300,6 +385,10 @@ export default function Wall({
     resize.observe(view);
     return () => {
       stopGlide();
+      clearTimeout(holdTimer);
+      cancelAnimationFrame(state.frame);
+      state.frame = 0;
+      state.drag = null;
       resize.disconnect();
       view.removeEventListener('pointerdown', onDown);
       view.removeEventListener('pointermove', onMove);
@@ -308,8 +397,9 @@ export default function Wall({
       view.removeEventListener('wheel', onWheel);
       view.removeEventListener('click', onClick, true);
       view.removeEventListener('keydown', onKey);
+      view.removeEventListener('contextmenu', onMenu);
     };
-  }, [card, pitch, visible]);
+  }, [card, pitch, visible, width]);
 
   const cells = shown.map(({ key, column, y, index, height }) => {
     const item = items[index];
@@ -319,18 +409,30 @@ export default function Wall({
         type="button"
         onClick={() => setOpen(index)}
         aria-label={`Open ${item.title}`}
-        className="group absolute top-0 left-0 overflow-hidden rounded-[3px] outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="group absolute top-0 left-0 rounded-[3px] text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         style={{ width, height, transform: `translate(${column * pitch}px, ${y}px)` }}
       >
-        <img
-          src={item.thumb}
-          alt=""
-          width={width}
-          height={height}
-          decoding="async"
-          draggable={false}
-          className="size-full object-cover transition-transform duration-200 ease-snappy [@media(hover:hover)]:group-hover:scale-105"
-        />
+        {/* Hovered, the whole item grows: caption and image together. */}
+        <span className="flex size-full flex-col transition-transform duration-200 ease-snappy [@media(hover:hover)]:group-hover:scale-105">
+          <span
+            className="flex shrink-0 items-baseline justify-between gap-2 text-[11px] leading-4 whitespace-nowrap text-body/70 tabular-nums"
+            style={{ height: CAPTION }}
+          >
+            <span className="min-w-0 truncate text-body">{item.name}</span>
+            <span className="shrink-0">{item.note}</span>
+          </span>
+          <span className="pointer-events-none min-h-0 w-full flex-1 overflow-hidden rounded-[3px]">
+            <img
+              src={item.thumb}
+              alt=""
+              width={width}
+              height={height - CAPTION}
+              decoding="async"
+              draggable={false}
+              className="size-full object-cover"
+            />
+          </span>
+        </span>
       </button>
     );
   });
@@ -342,9 +444,9 @@ export default function Wall({
         data-lenis-prevent
         tabIndex={0}
         aria-label={label}
-        className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-canvas outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-dragging:cursor-grabbing"
+        className="absolute inset-0 cursor-grab touch-none overflow-hidden [-webkit-touch-callout:none] bg-canvas outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-dragging:cursor-grabbing"
       >
-        <div ref={worldRef} className="absolute top-0 left-0 will-change-transform">
+        <div ref={worldRef} className="absolute top-0 left-0 origin-top-left will-change-transform">
           {cardContent && (
           <section
             aria-label="About this project"

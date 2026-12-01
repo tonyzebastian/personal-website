@@ -49,16 +49,8 @@ export default function SideProject({ slug }) {
         {/* In the side panel the box runs nearly edge to edge (16px from the
             panel's sides and bottom) and down to the bottom of the panel (at
             least 420px); elsewhere it keeps a tall shape. */}
-        <div className="group/wall relative mt-2 aspect-[3/5] overflow-hidden rounded-xl @xl:aspect-[4/5] in-data-fills:mx-4 in-data-fills:mb-4 in-data-fills:rounded-t-none in-data-fills:rounded-b-[12px] in-data-fills:aspect-auto! in-data-fills:min-h-[420px] in-data-fills:flex-1">
+        <div className="relative mt-2 aspect-[3/5] overflow-hidden rounded-xl @xl:aspect-[4/5] in-data-fills:mx-4 in-data-fills:mb-4 in-data-fills:rounded-t-none in-data-fills:rounded-b-[12px] in-data-fills:aspect-auto! in-data-fills:min-h-[420px] in-data-fills:flex-1">
           <PosterWall />
-          {/* A hint that fades in while the pointer is over the wall (always
-              shown on touch screens). */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-paper/90 px-3 py-1 text-[13px] text-body/80 opacity-0 shadow-sm backdrop-blur-sm transition-opacity duration-150 ease-snappy group-hover/wall:opacity-100 [@media(hover:none)]:opacity-100"
-          >
-            Drag to explore, click a poster to open it
-          </span>
         </div>
       </PanelPage>
     );

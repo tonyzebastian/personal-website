@@ -16,6 +16,7 @@ const ITEMS = drawings.map((drawing) => ({
   width: drawing.width,
   height: drawing.height,
   title: `Day ${label(drawing.day)}`,
+  name: label(drawing.day),
   alt: `Drawing from day ${drawing.day}`,
 }));
 
