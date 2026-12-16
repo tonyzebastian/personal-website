@@ -1,0 +1,850 @@
+/* Small paper objects for the left space of a RelatedCard (RelatedArt.js).
+   At rest they are still. While the card is hovered (fine pointers) or
+   focused from the keyboard, each plays one soft motion: in on --ra-in,
+   back out faster on --ra-out, both on the snappy curve. Small distances and
+   soft colours, so they reward a hover without pulling at the eye. Nothing
+   moves for people who ask for reduced motion. Only transform, opacity and
+   SVG strokes change. */
+
+/* One set of colours for every piece, all solid (mixed onto paper, never
+   see-through). Each has a job:
+     --ra-ink      outlines and icons (strokes of drawn things)
+     --ra-text     primary lines: titles, names, selected rows
+     --ra-line     secondary lines and soft shapes
+     --ra-edge     hairlines: wires, rings, borders, dashed seats
+     --ra-faint    the lightest fills
+     --ra-green / -mid / -soft / -ink   the one accent, strong to pale
+   On hover the whole set steps darker; registering them lets that ease. */
+@property --ra-ink { syntax: '<color>'; inherits: true; initial-value: #8a7f8a; }
+@property --ra-text { syntax: '<color>'; inherits: true; initial-value: #b3b3b3; }
+@property --ra-line { syntax: '<color>'; inherits: true; initial-value: #d9d9d9; }
+@property --ra-edge { syntax: '<color>'; inherits: true; initial-value: #d6d6d6; }
+@property --ra-faint { syntax: '<color>'; inherits: true; initial-value: #f0f0f0; }
+@property --ra-green { syntax: '<color>'; inherits: true; initial-value: #6fbf8c; }
+@property --ra-green-mid { syntax: '<color>'; inherits: true; initial-value: #b5dcc2; }
+@property --ra-green-soft { syntax: '<color>'; inherits: true; initial-value: #e3f2e8; }
+@property --ra-green-ink { syntax: '<color>'; inherits: true; initial-value: #15803d; }
+.related-card-art {
+  --ra-ink: color-mix(in srgb, #160216 46%, var(--paper));
+  --ra-text: color-mix(in srgb, #363636 30%, var(--paper));
+  --ra-line: color-mix(in srgb, #363636 16%, var(--paper));
+  --ra-edge: color-mix(in srgb, #363636 17%, var(--paper));
+  --ra-faint: color-mix(in srgb, #363636 6%, var(--paper));
+  --ra-green: color-mix(in srgb, var(--color-green-600) 62%, var(--paper));
+  --ra-green-mid: color-mix(in srgb, var(--color-green-600) 34%, var(--paper));
+  --ra-green-soft: color-mix(in srgb, var(--color-green-600) 13%, var(--paper));
+  --ra-green-ink: var(--color-green-700);
+  transition-property: --ra-ink, --ra-text, --ra-line, --ra-edge, --ra-faint, --ra-green, --ra-green-mid, --ra-green-soft;
+  transition-duration: 250ms;
+  transition-timing-function: var(--ease-snappy);
+}
+
+.ra {
+  --ra-in: 500ms;
+  --ra-out: 250ms;
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 72px;
+  flex: none;
+}
+.ra * {
+  transition-timing-function: var(--ease-snappy);
+  transition-duration: var(--ra-out);
+}
+.ra-sheet {
+  position: absolute;
+  display: block;
+  background: var(--paper);
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 2px 6px -3px rgb(0 0 0 / 0.1);
+}
+.ra-line {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ra-line);
+}
+
+/* A note that writes itself (the default). It stands on the card's bottom
+   edge, its lower part cut off there, and rises a little on hover while the sheet
+   underneath turns on its bottom-left corner, showing only along the top and
+   the upper left. */
+.ra-note {
+  align-self: flex-end;
+  height: 76px;
+}
+.ra-note-back,
+.ra-note-front {
+  left: 8px;
+  top: 14px;
+  width: 64px;
+  height: 72px;
+  transition-property: transform;
+}
+.ra-note-back {
+  transform-origin: 0 100%;
+}
+.ra-note-front {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+}
+.ra-note-head {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+.ra-hash {
+  font-size: 9px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--ra-green);
+}
+/* At rest the title and the first two lines are already there, lightly;
+   on hover they darken and the last two lines write themselves in */
+.ra-note-title {
+  display: block;
+  width: 58%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ra-line);
+  transition-property: background-color;
+}
+.ra-write {
+  transform-origin: 0 50%;
+  transition-property: transform, background-color;
+}
+.ra-write:nth-of-type(n + 4) {
+  transform: scaleX(0);
+}
+.ra-write:nth-of-type(4) {
+  width: 85%;
+}
+.ra-write:nth-of-type(5) {
+  width: 55%;
+}
+
+/* Mnemonic signages: a pillar sign that turns from letter to picture */
+.ra-pillar {
+  perspective: 320px;
+}
+.ra-pillar-post {
+  position: absolute;
+  left: 31px;
+  top: -30px;
+  bottom: -30px;
+  width: 18px;
+  background:
+    repeating-linear-gradient(-45deg, rgb(54 54 54 / 0.35) 0 4px, #f4e3ad 4px 8px) left 0 bottom 34px / 100% 12px
+      no-repeat,
+    var(--ra-faint);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.04);
+}
+.ra-sign {
+  position: absolute;
+  left: 21px;
+  top: 13px;
+  width: 38px;
+  height: 38px;
+  transform-style: preserve-3d;
+  transition-property: transform;
+}
+.ra-sign-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  backface-visibility: hidden;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 3px 8px -4px rgb(0 0 0 / 0.14);
+}
+.ra-sign-front {
+  background: var(--paper);
+  color: var(--ra-ink);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+}
+.ra-sign-back {
+  background: var(--ra-green-soft);
+  color: var(--ra-green-ink);
+  font-size: 22px;
+  transform: rotateY(180deg);
+}
+
+/* 365 days of drawing: a window onto the wall, as paper tiles with tiny
+   line drawings */
+.ra-slice {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0 10px;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+}
+.ra-slice-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 300ms var(--ease-snappy);
+}
+.ra-tile {
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.06),
+    0 2px 6px -3px rgb(0 0 0 / 0.1);
+}
+.ra-tile-tall {
+  aspect-ratio: 3 / 4;
+}
+.ra-tile-square {
+  aspect-ratio: 1;
+}
+.ra-tile-wide {
+  aspect-ratio: 4 / 3;
+}
+.ra-tile svg {
+  width: 58%;
+  max-width: 24px;
+  fill: none;
+  stroke: var(--ra-ink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ra-slice-col-0 {
+  transform: translateY(-18px);
+}
+.ra-slice-col-1 {
+  transform: translateY(-56px);
+}
+.ra-slice-col-2 {
+  transform: translateY(-8px);
+}
+
+/* Hypersonix: the wall in two columns of tiny drawn screens */
+.ra-work {
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
+  padding: 0 8px;
+}
+.ra-work .ra-slice-col {
+  gap: 7px;
+}
+.ra-work .ra-tile svg {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  stroke: none;
+}
+.ra-work-col-0 {
+  transform: translateY(-20px);
+}
+.ra-work-col-1 {
+  transform: translateY(-58px);
+}
+/* Solid greys and greens mixed onto paper */
+.ra-work .w-dk { fill: var(--ra-text); }
+.ra-work .w-ln { fill: var(--ra-line); }
+.ra-work .w-lt { fill: var(--ra-faint); }
+.ra-work .w-gr { fill: var(--ra-green); }
+.ra-work .w-gr-lt { fill: var(--ra-green-soft); }
+.ra-work .w-warm { fill: #ead9c6; }
+.ra-work .w-cool { fill: #cfdbe3; }
+.ra-work .w-knob { fill: var(--paper); }
+.ra-work :is(.w-gr-st, .w-ln-st, .w-ring, .w-ring-gr, .w-ring-thin, .w-check, .w-field, .w-drop, .w-block, .w-cursor) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ra-work .w-gr-st { stroke: var(--ra-green); stroke-width: 1.2; }
+.ra-work .w-ln-st { stroke: var(--ra-ink); stroke-width: 1.1; }
+.ra-work .w-ring { stroke: var(--ra-line); stroke-width: 3.5; }
+.ra-work .w-ring-gr {
+  stroke: var(--ra-green);
+  stroke-width: 3.5;
+  stroke-dasharray: 34 66;
+  transform: rotate(-90deg);
+  transform-origin: 13px 18px;
+  stroke-linecap: butt;
+}
+.ra-work .w-ring-thin { stroke: var(--ra-edge); stroke-width: 0.9; }
+.ra-work .w-check { stroke: var(--paper); stroke-width: 1; }
+.ra-work .w-field { stroke: var(--ra-edge); stroke-width: 0.8; fill: var(--paper); }
+.ra-work .w-drop { stroke: var(--ra-edge); stroke-width: 0.8; stroke-dasharray: 2 1.6; }
+.ra-work .w-block {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 0.8;
+}
+.ra-work .w-cursor {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 0.8;
+}
+
+/* A badge on a lanyard (job) */
+.ra-badge-swing {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% -60px;
+}
+.ra-strap {
+  position: absolute;
+  left: 50%;
+  top: -70px;
+  width: 7px;
+  height: 82px;
+  translate: -50% 0;
+  background: var(--ra-edge);
+}
+.ra-clip {
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 11px;
+  height: 6px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: var(--ra-line);
+  z-index: 1;
+}
+.ra-badge-card {
+  left: 18px;
+  top: 13px;
+  width: 44px;
+  height: 54px;
+  padding: 10px 6px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  border-radius: 6px;
+}
+.ra-badge-logo {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+.ra-badge-name,
+.ra-badge-role {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+}
+.ra-badge-name {
+  width: 68%;
+  background: var(--ra-text);
+}
+.ra-badge-role {
+  width: 46%;
+  background: var(--ra-green-mid);
+}
+@keyframes ra-sway {
+  0% { rotate: 0deg; }
+  24% { rotate: 3deg; }
+  50% { rotate: -1.6deg; }
+  72% { rotate: 0.7deg; }
+  88% { rotate: -0.25deg; }
+  100% { rotate: 0deg; }
+}
+
+/* New Trial Experiences: a team on a ring, with more rings on hover */
+@property --spin {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+.ra-orbit {
+  width: 112px;
+  height: 84px;
+  --spin: 0deg;
+  transition: --spin var(--ra-out) var(--ease-snappy);
+}
+/* A ring centred in the box; its people sit on its edge */
+.ra-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--r) * 2);
+  height: calc(var(--r) * 2);
+  margin: calc(var(--r) * -1) 0 0 calc(var(--r) * -1);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--ra-edge);
+  transform: rotate(calc(var(--spin) * var(--turn, 1)));
+}
+.ra-ring-0 {
+  box-shadow: inset 0 0 0 1px var(--ra-text);
+}
+.ra-ring-1 { --turn: -0.6; }
+.ra-ring-2 { --turn: 0.4; }
+.ra-ring-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  transform: rotate(var(--a)) translateX(var(--r)) rotate(calc(var(--a) * -1));
+}
+/* Faces stay upright while their ring turns */
+.ra-ring-person {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--paper);
+  transform: rotate(calc(var(--spin) * var(--turn, 1) * -1));
+}
+.ra-ring-person svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.ra-prospect {
+  background: var(--paper);
+}
+.ra-prospect-ring {
+  fill: var(--paper);
+  stroke: var(--ra-text);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.4 2;
+}
+.ra-prospect-fig {
+  fill: var(--ra-line);
+}
+/* The outer rings and their people wait, folded in */
+.ra-ring-1,
+.ra-ring-2 {
+  opacity: 0;
+  scale: 0.85;
+  transition-property: opacity, scale;
+}
+.ra-ring-1 .ra-ring-slot,
+.ra-ring-2 .ra-ring-slot {
+  opacity: 0;
+  scale: 0.5;
+  transition-property: opacity, scale;
+}
+
+/* Live Collections: a collection tray wired to live traffic */
+/* Every colour here is solid (mixed onto paper, not see-through), so
+   wires and traffic never show through the shapes drawn over them. */
+.ra-live {
+  width: 112px;
+  height: 80px;
+}
+.ra-live-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ra-wire path {
+  stroke: var(--ra-edge);
+  stroke-width: 1;
+}
+.ra-live-request rect,
+.ra-live-chart > rect:first-child,
+.ra-node {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 0.9;
+}
+.ra-ink-faint {
+  stroke: var(--ra-line);
+  stroke-width: 1.2;
+}
+.ra-live-hl {
+  stroke: var(--ra-green-mid);
+  stroke-width: 2.2;
+}
+.ra-bar {
+  fill: var(--ra-line);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0.55);
+  transition-property: transform, fill;
+}
+.ra-tray {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.08));
+}
+.ra-bolt {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 1;
+  transition-property: fill, stroke;
+}
+.ra-rays path {
+  stroke: var(--ra-ink);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition-property: stroke-dashoffset;
+}
+.ra-sparkles path {
+  fill: var(--paper);
+  stroke: var(--ra-ink);
+  stroke-width: 0.6;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.7);
+  transition-property: transform;
+}
+.ra-sync-arrows {
+  stroke: var(--ra-ink);
+  stroke-width: 0.8;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition-property: transform;
+}
+/* Traffic: small pills along the wires, still at rest */
+.ra-live .ra-packet {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--ra-text);
+  offset-rotate: auto;
+  offset-distance: calc(35% + var(--i) * 10%);
+  animation: ra-flow 1600ms linear infinite paused;
+  animation-delay: calc(var(--i) * -530ms);
+  transition-property: background-color, box-shadow;
+}
+@keyframes ra-flow {
+  0% { offset-distance: 0%; opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { offset-distance: 100%; opacity: 0; }
+}
+
+/* Pinned Environments: the environment picker, pinning the chosen one */
+.ra-envpick {
+  align-self: flex-end;
+  width: 112px;
+  height: 88px;
+  transition: transform var(--ra-out) var(--ease-snappy);
+}
+.ra-env-select {
+  left: 4px;
+  top: 6px;
+  width: 104px;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+.ra-env-name {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ra-text);
+}
+.ra-env-pinned {
+  width: 7px;
+  height: 7px;
+  color: var(--ra-green-ink);
+  opacity: 0;
+  transform: scale(0.6);
+  transition-property: transform, opacity;
+}
+.ra-env-caret {
+  width: 7px;
+  height: 7px;
+  color: var(--ra-ink);
+}
+/* The open list, cut off by the card's bottom edge */
+.ra-env-list {
+  left: 4px;
+  top: 27px;
+  width: 104px;
+  height: 90px;
+  padding: 5px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ra-env-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 11px;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.ra-env-row-on {
+  position: relative;
+  height: 14px;
+  padding-right: 2px;
+}
+/* Rows slide when the chosen one moves up into the Pinned section */
+.ra-env-row {
+  transition: transform var(--ra-out) var(--ease-snappy), background-color var(--ra-out) var(--ease-snappy);
+}
+.ra-env-row-on {
+  z-index: 1;
+}
+
+.ra-env-line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ra-line);
+}
+.ra-env-row-on .ra-env-line {
+  flex: 1;
+  background: var(--ra-text);
+}
+.ra-env-check {
+  width: 6px;
+  height: 6px;
+  color: var(--ra-ink);
+}
+.ra-env-pin {
+  display: grid;
+  place-items: center;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px var(--ra-edge);
+  color: var(--ra-ink);
+  opacity: 0;
+  transform: scale(0.8);
+  transition-property: background-color, box-shadow, color, opacity, transform;
+}
+.ra-env-pin svg {
+  width: 7px;
+  height: 7px;
+  transition-property: transform;
+}
+/* The site's square cursor, waiting off to the bottom right */
+.ra-env-cursor {
+  position: absolute;
+  left: 99px;
+  top: 55px;
+  width: 6px;
+  height: 6px;
+  opacity: 0;
+  transform: translate(20px, 18px);
+  transition-property: transform, opacity;
+}
+.ra-env-cursor span {
+  transition: opacity 150ms var(--ease-snappy);
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--color-green-700);
+}
+@keyframes ra-env-press {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(0.88); }
+}
+@keyframes ra-cursor-press {
+  0% { transform: scale(1); }
+  40% { transform: scale(0.6); }
+  100% { transform: scale(0.75); }
+}
+
+/* The motions, while the card is hovered or keyboard-focused */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .related-card:is(:hover, :focus-visible) .ra * {
+    transition-duration: var(--ra-in);
+  }
+
+  /* Every colour steps darker while the card is hovered */
+  .related-card:is(:hover, :focus-visible) .related-card-art {
+    --ra-ink: color-mix(in srgb, #160216 62%, var(--paper));
+    --ra-text: color-mix(in srgb, #363636 42%, var(--paper));
+    --ra-line: color-mix(in srgb, #363636 24%, var(--paper));
+    --ra-edge: color-mix(in srgb, #363636 26%, var(--paper));
+    --ra-faint: color-mix(in srgb, #363636 9%, var(--paper));
+    --ra-green: color-mix(in srgb, var(--color-green-600) 80%, var(--paper));
+    --ra-green-mid: color-mix(in srgb, var(--color-green-600) 46%, var(--paper));
+    --ra-green-soft: color-mix(in srgb, var(--color-green-600) 18%, var(--paper));
+    transition-duration: 400ms;
+  }
+
+  .related-card:is(:hover, :focus-visible) .ra-note-back {
+    transform: translateY(-8px) rotate(-7deg);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-note-front {
+    transform: translateY(-6px);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-write {
+    transform: scaleX(1);
+    background: var(--ra-text);
+    transition-delay: calc(var(--i) * 50ms + 80ms);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-note-title {
+    background: var(--ra-text);
+  }
+
+  .related-card:is(:hover, :focus-visible) .ra-sign {
+    transform: rotateY(180deg);
+    transition-duration: 700ms;
+  }
+
+  .related-card:is(:hover, :focus-visible) .ra-slice-col {
+    transition: transform 2400ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-slice-col-0 {
+    transform: translateY(-38px);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-slice-col-1 {
+    transform: translateY(-24px);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-slice-col-2 {
+    transform: translateY(-28px);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-work-col-0 {
+    transform: translateY(-48px);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-work-col-1 {
+    transform: translateY(-34px);
+  }
+
+  /* More rings open with people who could join; the rings turn */
+  .related-card:is(:hover, :focus-visible) .ra-orbit {
+    --spin: 40deg;
+    transition: --spin 2400ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-ring-1,
+  .related-card:is(:hover, :focus-visible) .ra-ring-2 {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 400ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-ring-2 {
+    transition-delay: 90ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-ring-1 .ra-ring-slot,
+  .related-card:is(:hover, :focus-visible) .ra-ring-2 .ra-ring-slot {
+    opacity: 1;
+    scale: 1;
+    transition-duration: 300ms;
+    transition-delay: calc(220ms + var(--i) * 70ms);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-ring-2 .ra-ring-slot {
+    transition-delay: calc(330ms + var(--i) * 70ms);
+  }
+
+  /* Traffic runs into the tray; the syncs turn, the bolt charges, bars rise */
+  .related-card:is(:hover, :focus-visible) .ra-live .ra-packet {
+    animation-play-state: running;
+    background: var(--ra-green);
+    box-shadow: 0 0 3px color-mix(in srgb, var(--color-green-500) 45%, transparent);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-sync-arrows {
+    transform: rotate(180deg);
+    transition-duration: 700ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-bolt {
+    fill: var(--ra-green-soft);
+    stroke: var(--ra-green-ink);
+    transition-duration: 250ms;
+    transition-delay: 300ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-rays path {
+    stroke-dashoffset: 0;
+    transition-duration: 300ms;
+    transition-delay: 450ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-sparkles path {
+    transform: scale(1.15) rotate(45deg);
+    transition-duration: 400ms;
+    transition-delay: calc(450ms + var(--i, 0) * 120ms);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-bar {
+    transform: none;
+    fill: var(--ra-green-mid);
+    transition-duration: 450ms;
+    transition-delay: calc(250ms + var(--i, 0) * 80ms);
+  }
+
+  /* The picker rises a little, like the note */
+  .related-card:is(:hover, :focus-visible) .ra-envpick {
+    transform: translateY(-5px);
+    transition-duration: var(--ra-in);
+  }
+  /* The cursor glides to the pin and presses it; the pin holds */
+  .related-card:is(:hover, :focus-visible) .ra-env-cursor {
+    opacity: 1;
+    transform: none;
+    transition-duration: 450ms;
+    transition-delay: 80ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-env-cursor span {
+    animation: ra-cursor-press 260ms var(--ease-snappy) 560ms both;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-snappy) 900ms;
+  }
+  /* The row lights and its pin button shows as the cursor arrives */
+  .related-card:is(:hover, :focus-visible) .ra-env-row-on {
+    background: var(--ra-faint);
+    transform: translateY(-13px);
+    transition:
+      background-color 150ms var(--ease-snappy) 300ms,
+      transform 400ms var(--ease-snappy) 820ms;
+  }
+  /* Once pinned, it moves to the top of the list and the first row steps down */
+  .related-card:is(:hover, :focus-visible) .ra-env-row-0 {
+    transform: translateY(16px);
+    transition: transform 400ms var(--ease-snappy) 820ms;
+  }
+  /* Then the press: the pin tips and turns green */
+  .related-card:is(:hover, :focus-visible) .ra-env-pin svg {
+    transition-property: transform;
+    transition-duration: 300ms;
+    transition-delay: 600ms;
+    transform: rotate(-20deg);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-env-pin {
+    opacity: 1;
+    transform: none;
+    background: var(--ra-green-soft);
+    box-shadow: inset 0 0 0 1px var(--ra-green-mid);
+    color: var(--ra-green-ink);
+    transition:
+      opacity 200ms var(--ease-snappy) 320ms,
+      transform 200ms var(--ease-snappy) 320ms,
+      background-color 200ms var(--ease-snappy) 600ms,
+      box-shadow 200ms var(--ease-snappy) 600ms,
+      color 200ms var(--ease-snappy) 600ms;
+    animation: ra-env-press 260ms var(--ease-snappy) 560ms;
+  }
+  .related-card:is(:hover, :focus-visible) .ra-env-pinned {
+    opacity: 1;
+    transform: none;
+    transition-duration: 300ms;
+    transition-delay: 720ms;
+  }
+
+  .related-card:is(:hover, :focus-visible) .ra-badge-swing {
+    animation: ra-sway 1500ms cubic-bezier(0.3, 0.5, 0.4, 1);
+  }
+}
