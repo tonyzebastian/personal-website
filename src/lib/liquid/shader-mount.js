@@ -1,7 +1,8 @@
 // Runs one fragment shader over a full-canvas quad (WebGL 2), from the old
-// Sundial site (sundial-web, lib/shader-mount.ts, after Paper's ShaderMount).
-// Copied as is, in JavaScript; the one addition is that dispose() also frees
-// the WebGL context (releaseContext), as the site's other WebGL pieces do.
+// Sundial site (sundial-web, lib/shader-mount.ts, after Paper's ShaderMount),
+// trimmed to what the footer gradient uses (float and vec4 uniforms, no
+// seed). dispose() also frees the WebGL context (releaseContext), as the
+// site's other WebGL pieces do.
 import { releaseContext } from '@/lib/webgl';
 
 const VERTEX_SHADER_SOURCE = `#version 300 es
@@ -63,13 +64,12 @@ export class ShaderMount {
   resolutionChanged = true;
   resizeObserver = null;
 
-  constructor(canvas, fragmentShader, uniforms = {}, webGlContextAttributes, speed = 1, seed = 0) {
+  constructor(canvas, fragmentShader, uniforms = {}, speed = 1) {
     this.canvas = canvas;
     this.fragmentShader = fragmentShader;
     this.providedUniforms = uniforms;
-    this.totalAnimationTime = seed;
 
-    const gl = canvas.getContext('webgl2', webGlContextAttributes);
+    const gl = canvas.getContext('webgl2');
     if (!gl) {
       throw new Error('WebGL not supported');
     }
@@ -176,37 +176,9 @@ export class ShaderMount {
       const location = this.uniformLocations[key];
       if (!location) return;
 
-      if (Array.isArray(value)) {
-        switch (value.length) {
-          case 2:
-            this.gl.uniform2fv(location, value);
-            break;
-          case 3:
-            this.gl.uniform3fv(location, value);
-            break;
-          case 4:
-            this.gl.uniform4fv(location, value);
-            break;
-          default:
-            if (value.length === 9) {
-              this.gl.uniformMatrix3fv(location, false, value);
-            } else if (value.length === 16) {
-              this.gl.uniformMatrix4fv(location, false, value);
-            }
-        }
-      } else if (typeof value === 'number') {
-        this.gl.uniform1f(location, value);
-      } else if (typeof value === 'boolean') {
-        this.gl.uniform1i(location, value ? 1 : 0);
-      }
+      if (Array.isArray(value)) this.gl.uniform4fv(location, value);
+      else this.gl.uniform1f(location, value);
     });
-  }
-
-  setSeed(newSeed) {
-    const oneFrameAt120Fps = 1000 / 120;
-    this.totalAnimationTime = newSeed * oneFrameAt120Fps;
-    this.lastFrameTime = performance.now();
-    this.render(performance.now());
   }
 
   setSpeed(newSpeed = 1) {

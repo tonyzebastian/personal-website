@@ -1,13 +1,7 @@
 // The Warp fragment shader from the old Sundial site (sundial-web,
 // lib/warp-shader.ts), itself Paper's Warp shader: noise-warped, swirled
-// bands of three colours. Copied as is; only the TypeScript types are gone.
-/** Pattern shape uniforms for the Warp fragment shader. */
-export const PatternShapes = {
-  Checks: 0,
-  Stripes: 1,
-  Edge: 2,
-};
-
+// bands of three colours. Trimmed to its Checks pattern, the one the footer
+// uses (the original also had Stripes and Edge, picked by a u_shape uniform).
 
 export const WARP_FRAGMENT_SHADER = `#version 300 es
 precision highp float;
@@ -23,7 +17,6 @@ uniform vec4 u_color2;
 uniform vec4 u_color3;
 uniform float u_proportion;
 uniform float u_softness;
-uniform float u_shape;
 uniform float u_shapeScale;
 uniform float u_distortion;
 uniform float u_swirl;
@@ -101,26 +94,9 @@ void main() {
 
     float proportion = clamp(u_proportion, 0., 1.);
 
-    float shape = 0.;
-    float mixer = 0.;
-    if (u_shape < .5) {
-      vec2 checks_shape_uv = uv * (.5 + 3.5 * u_shapeScale);
-      shape = .5 + .5 * sin(checks_shape_uv.x) * cos(checks_shape_uv.y);
-      mixer = shape + .48 * sign(proportion - .5) * pow(abs(proportion - .5), .5);
-    } else if (u_shape < 1.5) {
-      vec2 stripes_shape_uv = uv * (.25 + 3. * u_shapeScale);
-      float f = fract(stripes_shape_uv.y);
-      shape = smoothstep(.0, .55, f) * smoothstep(1., .45, f);
-      mixer = shape + .48 * sign(proportion - .5) * pow(abs(proportion - .5), .5);
-    } else {
-      float sh = 1. - uv.y;
-      sh -= .5;
-      sh /= (noise_scale * u_resolution.y);
-      sh += .5;
-      float shape_scaling = .2 * (1. - u_shapeScale);
-      shape = smoothstep(.45 - shape_scaling, .55 + shape_scaling, sh + .3 * (proportion - .5));
-      mixer = shape;
-    }
+    vec2 checks_shape_uv = uv * (.5 + 3.5 * u_shapeScale);
+    float shape = .5 + .5 * sin(checks_shape_uv.x) * cos(checks_shape_uv.y);
+    float mixer = shape + .48 * sign(proportion - .5) * pow(abs(proportion - .5), .5);
 
     vec4 color_mix = blend_colors(u_color1, u_color2, u_color3, mixer, 1. - clamp(u_softness, 0., 1.), .01 + .01 * u_scale);
 

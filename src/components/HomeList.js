@@ -5,7 +5,7 @@ import CopyEmail from '@/components/CopyEmail';
 import Musings from '@/components/Musings';
 import Playground from '@/components/Playground';
 import IntroFlow from '@/components/IntroFlow';
-import LiquidGradient, { LIQUID_GRADIENT_DEFAULTS } from '@/components/LiquidGradient';
+import LiquidGradient from '@/components/LiquidGradient';
 import SideProjects from '@/components/SideProjects';
 import { archivedProjects, bio, musings, sideProjects } from '@/lib/content';
 import { playground } from '@/lib/playground';
@@ -87,23 +87,25 @@ export default function HomeList() {
         </Column>
         {/* The old Sundial footer's gradient with its settings (460px tall,
             the shader turned over, its top faded into the page), in soft
-            greens instead of Sundial's peach and lavender. Only its top
+            greens instead of Sundial's white, peach and lavender (its white
+            is a pale mint here, so the gaps between swirls still read as
+            gradient rather than empty page). Only its top
             184px shows: the band is cropped there, where the page ends, so
             the wisps rise just below the row above (which sits in the faded
             part). */}
-        <div className="relative -mt-12 h-46 overflow-hidden -mb-24 lg:-mb-20">
+        <div className="relative -mt-12 h-46 overflow-clip -mb-24 lg:-mb-20">
           <div className="absolute inset-x-0 top-0 h-[460px]">
             <LiquidGradient
-              {...LIQUID_GRADIENT_DEFAULTS}
-              color1="#FFFFFF"
+              color1="#E6F4EA"
               color2="#CDEBD6"
               color3="#9FD4B0"
+              proportion={45}
               speed={30}
               softness={92}
               shaderFlip
               pageSurfaceMaskPx={265}
               topFade={{ heightPx: 265, color: 'var(--canvas)' }}
-              whiteFade={{ heightPx: 175, usePageSurface: true }}
+              pageFadePx={175}
             />
           </div>
         </div>
