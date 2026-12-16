@@ -588,9 +588,11 @@ html:not([data-playground='list']) .playground-list {
     transition: none;
   }
 }
+/* Words that aren't selected (the other view, Show archived) get a dotted
+   underline on hover, like the footer links; the selected view's is solid. */
 .view-toggle button {
   color: color-mix(in srgb, var(--body) 70%, transparent);
-  text-decoration: underline 1px transparent;
+  text-decoration: underline 1px dotted transparent;
   text-underline-offset: 4px;
   transition:
     color 150ms,
@@ -598,6 +600,7 @@ html:not([data-playground='list']) .playground-list {
 }
 .view-toggle button:hover {
   color: var(--ink);
+  text-decoration-color: currentColor;
 }
 html[data-musings='list'] [data-toggle='musings'] [data-option='list'],
 html:not([data-musings='list']) [data-toggle='musings'] [data-option='default'],
@@ -605,6 +608,7 @@ html[data-playground='list'] [data-toggle='playground'] [data-option='list'],
 html:not([data-playground='list']) [data-toggle='playground'] [data-option='default'] {
   color: var(--ink);
   text-decoration-color: currentColor;
+  text-decoration-style: solid;
 }
 
 /* The rail runs the full width of the list area (the @container), with the

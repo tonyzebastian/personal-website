@@ -5,6 +5,7 @@ import CopyEmail from '@/components/CopyEmail';
 import Musings from '@/components/Musings';
 import Playground from '@/components/Playground';
 import IntroFlow from '@/components/IntroFlow';
+import LiquidGradient, { LIQUID_GRADIENT_DEFAULTS } from '@/components/LiquidGradient';
 import SideProjects from '@/components/SideProjects';
 import { archivedProjects, bio, musings, sideProjects } from '@/lib/content';
 import { playground } from '@/lib/playground';
@@ -18,8 +19,11 @@ function Column({ className = '', children }) {
   );
 }
 
+// Padding with a matching negative margin widens the hit area (short labels
+// like "X" were tiny) without moving the text. The dotted underline is always
+// there but transparent, so it fades in with the colour on hover.
 const FOOTER_LINK =
-  'rounded-sm text-body/80 outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-ring';
+  '-mx-2 -my-1.5 inline-block rounded-sm px-2 py-1.5 text-body/80 underline decoration-transparent decoration-dotted decoration-1 underline-offset-4 outline-none transition-[color,text-decoration-color] hover:text-ink hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring';
 
 const FOOTER_LINKS = [
   { label: 'X', href: bio.social.x },
@@ -60,29 +64,50 @@ export default function HomeList() {
         />
       </Column>
 
-      {/* Footer, after shahimim.com: plain links in a row. "Email" copies
-          the address. */}
-      <Column>
-        <footer>
-          <ul className="flex flex-wrap gap-x-8 gap-y-2">
-            <li>
-              <CopyEmail email={bio.email} className={FOOTER_LINK} />
-            </li>
-            {FOOTER_LINKS.map(({ label, href }) => (
-              <li key={label}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={FOOTER_LINK}
-                >
-                  {label}
-                </a>
+      {/* Footer, after shahimim.com: the year on the left, plain links on the
+          right. "Email" copies the address. Below it a liquid gradient swirls
+          slowly, running to the bottom edge of the list. */}
+      <footer className="flex flex-col">
+        <Column className="relative z-10">
+          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+            <p className="text-body/70">© 2027</p>
+            <ul className="flex flex-wrap gap-x-8 gap-y-2">
+              <li>
+                <CopyEmail email={bio.email} className={FOOTER_LINK} />
               </li>
-            ))}
-          </ul>
-        </footer>
-      </Column>
+              {FOOTER_LINKS.map(({ label, href }) => (
+                <li key={label}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Column>
+        {/* The old Sundial footer's gradient with its settings (460px tall,
+            the shader turned over, its top faded into the page), in soft
+            greens instead of Sundial's peach and lavender. Only its top
+            184px shows: the band is cropped there, where the page ends, so
+            the wisps rise just below the row above (which sits in the faded
+            part). */}
+        <div className="relative -mt-12 h-46 overflow-hidden -mb-24 lg:-mb-20">
+          <div className="absolute inset-x-0 top-0 h-[460px]">
+            <LiquidGradient
+              {...LIQUID_GRADIENT_DEFAULTS}
+              color1="#FFFFFF"
+              color2="#CDEBD6"
+              color3="#9FD4B0"
+              speed={30}
+              softness={92}
+              shaderFlip
+              pageSurfaceMaskPx={265}
+              topFade={{ heightPx: 265, color: 'var(--canvas)' }}
+              whiteFade={{ heightPx: 175, usePageSurface: true }}
+            />
+          </div>
+        </div>
+      </footer>
     </IntroFlow>
   );
 }
