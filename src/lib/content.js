@@ -377,7 +377,10 @@ export const tonyMakeFilmsPage = {
     "My goal with this is to make slow, intentional stories that people can relate to. Stories that can bring a smile to their faces and help them slow down.",
   ],
   films: [
-    { title: 'Personal introduction', caption: 'Animated, for my design portfolio', src: '/hero_video.mp4', poster: '/side-projects/films/introduction.webp' },
+    { title: "I'm Tony", caption: 'Stepping out from behind the camera to say hello', src: '/images/film/im-tony.mp4', poster: '/side-projects/films/im-tony.webp' },
+    { title: 'Sea', caption: 'On soft fascination, and why we can watch the sea for hours', src: '/images/film/sea.mp4', poster: '/side-projects/films/sea.webp' },
+    { title: 'Ooty', caption: 'Same roads, a different me, every time I go back', src: '/images/film/ooty.mp4', poster: '/side-projects/films/ooty.webp' },
+    { title: 'Personal introduction', caption: 'Animated, for my previous design portfolio', src: '/hero_video.mp4', poster: '/side-projects/films/introduction.webp' },
     { title: 'You, me & Kodaikanal', caption: 'A video diary, made with my partner', src: '/images/film/kodaikanal.mp4', poster: '/side-projects/films/kodaikanal.webp' },
   ],
   instagram: 'https://www.instagram.com/tony.make.films/',
