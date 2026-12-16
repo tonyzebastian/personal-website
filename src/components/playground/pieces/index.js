@@ -26,6 +26,8 @@ export const PIECES = {
   'image-light': { Component: piece(() => import('./ImageSpotlight')), aspect: '16 / 10' },
   'vision-reveal': { Component: piece(() => import('./vision-reveal/VisionReveal')), aspect: '16 / 10' },
 
+  // Dusk draws at 16:9 whatever its box, so its box is 16:9 too.
+  dusk: { Component: piece(() => import('./dusk/DuskPiece')), aspect: '16 / 9' },
   'frosted-glass': { Component: piece(() => import('./frosted-glass/FrostedGlass')), aspect: '16 / 10' },
   'evening-window': { Component: piece(() => import('./evening-window/EveningWindow')), aspect: '16 / 10' },
 
