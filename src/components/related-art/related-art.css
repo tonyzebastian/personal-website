@@ -1,10 +1,10 @@
 /* Small paper objects for the left space of a RelatedCard (RelatedArt.js).
    At rest they are still. While the card is hovered (fine pointers) or
    focused from the keyboard, each plays one soft motion: in on --ra-in,
-   back out faster on --ra-out, both on the snappy curve. Small distances and
-   soft colours, so they reward a hover without pulling at the eye. Nothing
-   moves for people who ask for reduced motion. Only transform, opacity and
-   SVG strokes change. */
+   back out faster on --ra-out, both on the snappy curve; heavier pieces settle
+   on --ra-settle. Small distances and soft colours, so they reward a hover
+   without pulling at the eye. Nothing moves for people who ask for reduced
+   motion. Only transform, opacity, colours and SVG strokes change. */
 
 /* One set of colours for every piece, all solid (mixed onto paper, never
    see-through). Each has a job:
@@ -39,9 +39,16 @@
   transition-timing-function: var(--ease-snappy);
 }
 
+/* Which way the pointer came in: 1 from the left, -1 from the right
+   (SidedLink.js sets it). Swings, turns and tips go away from it. */
+.related-card {
+  --dir: -1;
+}
 .ra {
   --ra-in: 500ms;
   --ra-out: 250ms;
+  /* goes slightly past its place, then settles: for things with some weight */
+  --ra-settle: linear(0, 0.18 7%, 0.52 17%, 0.82 28%, 0.99 38%, 1.05 48%, 1.055 55%, 1.03 67%, 1.005 82%, 1);
   position: relative;
   display: block;
   width: 80px;
@@ -70,8 +77,8 @@
 
 /* A note that writes itself (the default). It stands on the card's bottom
    edge, its lower part cut off there, and rises a little on hover while the sheet
-   underneath turns on its bottom-left corner, showing only along the top and
-   the upper left. */
+   underneath tips away from the pointer, showing only along the top and the
+   upper corner on that side. */
 .ra-note {
   align-self: flex-end;
   height: 76px;
@@ -85,7 +92,7 @@
   transition-property: transform;
 }
 .ra-note-back {
-  transform-origin: 0 100%;
+  transform-origin: 50% 100%;
 }
 .ra-note-front {
   display: flex;
@@ -357,10 +364,10 @@
 }
 @keyframes ra-sway {
   0% { rotate: 0deg; }
-  24% { rotate: 3deg; }
-  50% { rotate: -1.6deg; }
-  72% { rotate: 0.7deg; }
-  88% { rotate: -0.25deg; }
+  24% { rotate: calc(var(--dir) * -3deg); }
+  50% { rotate: calc(var(--dir) * 1.6deg); }
+  72% { rotate: calc(var(--dir) * -0.7deg); }
+  88% { rotate: calc(var(--dir) * 0.25deg); }
   100% { rotate: 0deg; }
 }
 
@@ -491,6 +498,21 @@
   stroke: var(--ra-ink);
   stroke-width: 1;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.08));
+}
+/* It dips as each packet reaches it: one loop as long as the traffic's, paused
+   and resumed with it so the two stay in step. --dip fades the dip in and out. */
+@property --dip { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.ra-tray-dip {
+  animation: ra-dip 1600ms linear infinite paused;
+  transition-property: --dip;
+}
+@keyframes ra-dip {
+  0%, 6% { transform: translateY(0); }
+  58% { transform: translateY(0); animation-timing-function: var(--ease-snappy); }
+  63% { transform: translateY(var(--dip)); animation-timing-function: ease-in-out; }
+  78%, 90% { transform: translateY(0); animation-timing-function: var(--ease-snappy); }
+  95% { transform: translateY(var(--dip)); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0); }
 }
 .ra-bolt {
   fill: var(--paper);
@@ -690,7 +712,10 @@
   }
 
   .related-card:is(:hover, :focus-visible) .ra-note-back {
-    transform: translateY(-8px) rotate(-7deg);
+    transform: translateY(-8px) rotate(calc(var(--dir) * 7deg));
+    transition-duration: 650ms;
+    transition-delay: 60ms;
+    transition-timing-function: var(--ra-settle);
   }
   .related-card:is(:hover, :focus-visible) .ra-note-front {
     transform: translateY(-6px);
@@ -705,8 +730,9 @@
   }
 
   .related-card:is(:hover, :focus-visible) .ra-sign {
-    transform: rotateY(180deg);
-    transition-duration: 700ms;
+    transform: rotateY(calc(var(--dir) * -180deg));
+    transition-duration: 900ms;
+    transition-timing-function: var(--ra-settle);
   }
 
   .related-card:is(:hover, :focus-visible) .ra-slice-col {
@@ -758,6 +784,10 @@
     animation-play-state: running;
     background: var(--ra-green);
     box-shadow: 0 0 3px color-mix(in srgb, var(--color-green-500) 45%, transparent);
+  }
+  .related-card:is(:hover, :focus-visible) .ra-tray-dip {
+    --dip: 2.5px;
+    animation-play-state: running;
   }
   .related-card:is(:hover, :focus-visible) .ra-sync-arrows {
     transform: rotate(180deg);

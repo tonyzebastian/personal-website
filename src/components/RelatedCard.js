@@ -1,6 +1,6 @@
-import { PanelLink } from '@/components/panel/ActivePath';
 import { musings } from '@/lib/content';
 import { artFor } from '@/components/related-art/RelatedArt';
+import SidedLink from '@/components/related-art/SidedLink';
 
 // A quiet, wide card linking on from a page: the job pages' case-study page
 // and related musings. A sibling of the home Musings cards (the same white
@@ -12,7 +12,7 @@ import { artFor } from '@/components/related-art/RelatedArt';
 //              time and summary come from `musings` in content.js
 //   art        a small animated object for the left space; by default the
 //              one artFor(href) picks in related-art/RelatedArt.js (a
-//              job's badge, the drawing wall, the pillar sign, or the note)
+//              job's badge, the drawing wall, a Sundial musing's scene, or the note)
 //   show       'both', 'meta' (only the details line) or 'excerpt' (only
 //              the summary). Musings default to 'meta', the rest to 'both';
 //              case studies pass 'excerpt'
@@ -32,7 +32,7 @@ export default function RelatedCard({ href, title, meta, excerpt, illustration, 
   const opening = show !== 'meta' && (excerpt ?? musing?.summary);
 
   return (
-    <PanelLink href={href} data-full-page className="related-card group/related block rounded-[6px] outline-none">
+    <SidedLink href={href} data-full-page className="related-card group/related block rounded-[6px] outline-none">
       <span className="related-card-paper grid grid-cols-[6.5rem_1fr] overflow-hidden rounded-[6px] bg-paper @md:grid-cols-[9rem_1fr]">
         <span aria-hidden className="related-card-art relative flex items-center justify-center overflow-hidden">
           {!illustration && (art ?? artFor(href))}
@@ -46,6 +46,6 @@ export default function RelatedCard({ href, title, meta, excerpt, illustration, 
           {opening && <span className={`line-clamp-2 text-body/80 ${details ? 'mt-2' : 'mt-1'}`}>{opening}</span>}
         </span>
       </span>
-    </PanelLink>
+    </SidedLink>
   );
 }

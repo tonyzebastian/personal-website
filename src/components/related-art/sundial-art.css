@@ -1,0 +1,158 @@
+/* The Sundial musings' scenes (SundialArt.js): 144 x 89 drawings that stand
+   on the card's bottom edge and play one short story on hover. Parts are
+   transitions wherever they can be, so leaving early rewinds from where they
+   are. Colours are the shared --ra-* set from related-art.css. */
+.ra-scene {
+  --ra-settle: linear(0, 0.18 7%, 0.52 17%, 0.82 28%, 0.99 38%, 1.05 48%, 1.055 55%, 1.03 67%, 1.005 82%, 1);
+  position: absolute;
+  left: calc(50% - 72px);
+  bottom: 0;
+  width: 144px;
+  height: 89px;
+  transform-origin: 50% 100%;
+}
+/* Not standing on anything: kept in the middle when the card is taller */
+.ra-scene-centre {
+  bottom: calc(50% - 44.5px);
+  transform-origin: 50% 50%;
+}
+/* The art space is 104px wide in a narrow column (RelatedCard's @md) */
+@container (width < 28rem) {
+  .ra-scene { transform: scale(0.8); }
+}
+.ra-scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ra-scene svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ra-crop { overflow: hidden; }
+.ra-lift { filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.08)); }
+
+.ra-scene {
+  & .f-ink { fill: var(--ra-ink); }
+  & .f-text { fill: var(--ra-text); }
+  & .f-line { fill: var(--ra-line); }
+  & .f-faint { fill: var(--ra-faint); }
+  & .f-paper { fill: var(--paper); }
+  & .f-green { fill: var(--ra-green); }
+  & .f-mid { fill: var(--ra-green-mid); }
+  & .f-soft { fill: var(--ra-green-soft); }
+  & .f-deep { fill: var(--ra-green-ink); }
+  & .s-ink { stroke: var(--ra-ink); }
+  & .s-text { stroke: var(--ra-text); }
+  & .s-edge { stroke: var(--ra-edge); }
+  & .s-paper { stroke: var(--paper); }
+  & .s-green { stroke: var(--ra-green); }
+  & .s-mid { stroke: var(--ra-green-mid); }
+  & .s-deep { stroke: var(--ra-green-ink); }
+}
+
+/* A moving part (Move): --a to --b, --oa to --ob */
+.ra-move {
+  transform-box: var(--box);
+  transform-origin: var(--og);
+  transform: var(--a);
+  opacity: var(--oa);
+  transition:
+    transform 250ms var(--ease-snappy),
+    opacity 200ms var(--ease-snappy);
+}
+.ra-tint {
+  transition:
+    fill 250ms var(--ease-snappy),
+    stroke 250ms var(--ease-snappy);
+}
+/* A cut grey both shrinks and changes colour */
+.ra-move.ra-tint {
+  transition:
+    transform 250ms var(--ease-snappy),
+    opacity 200ms var(--ease-snappy),
+    fill 250ms var(--ease-snappy);
+}
+.ra-marble {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--ra-ink);
+  offset-rotate: 0deg;
+  offset-distance: var(--from);
+  transition: offset-distance 350ms var(--ease-snappy);
+}
+.ra-marble-lead {
+  background: var(--ra-green);
+  box-shadow: inset 0 0 0 1px var(--ra-green-ink);
+}
+.ra-eyes,
+.ra-puff,
+.ra-whoosh {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ra-puff,
+.ra-whoosh {
+  opacity: 0;
+}
+
+@keyframes ra-work-nudge {
+  0%, 65%, 100% { transform: none; }
+  25% { transform: translateX(var(--x)); }
+}
+@keyframes ra-blink {
+  50% { transform: scaleY(0.1); }
+}
+@keyframes ra-led {
+  50% { opacity: 0.25; }
+}
+@keyframes ra-puff {
+  0% { opacity: 0; transform: scale(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), -4px) scale(1.4); }
+}
+@keyframes ra-whoosh {
+  0% { opacity: 0; transform: translateX(16px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-8px); }
+}
+
+/* The story plays on hover (fine pointers) or keyboard focus */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .related-card:is(:hover, :focus-visible) .ra-scene {
+    & .ra-move {
+      transform: var(--b);
+      opacity: var(--ob);
+      transition-duration: var(--ms), min(var(--ms), 300ms);
+      transition-delay: var(--d);
+      transition-timing-function: var(--e), var(--ease-snappy);
+    }
+    & .ra-tint {
+      transition-duration: 300ms;
+      transition-delay: var(--d, 0ms);
+    }
+    & .ra-move.ra-tint { transition-duration: var(--ms), min(var(--ms), 300ms), 300ms; }
+    & .to-text { fill: var(--ra-text); }
+    & .to-green { fill: var(--ra-green); }
+    & .to-mid { fill: var(--ra-green-mid); }
+    & .to-soft { fill: var(--ra-green-soft); }
+    & .to-deep { stroke: var(--ra-green-ink); }
+    & .ra-marble {
+      offset-distance: 100%;
+      transition: offset-distance var(--ms) var(--e) var(--d);
+    }
+    & .ra-agent { animation: ra-work-nudge 460ms var(--ease-snappy) var(--d) 2; }
+    & .ra-eyes { animation: ra-blink 160ms var(--ease-snappy) var(--d) 2; }
+    & .ra-led { animation: ra-led 290ms ease 5; }
+    & .ra-puff { animation: ra-puff 520ms var(--ease-snappy) var(--d); }
+    & .ra-whoosh { animation: ra-whoosh 280ms linear var(--d); }
+  }
+}

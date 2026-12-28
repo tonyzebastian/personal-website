@@ -4,6 +4,10 @@ import { INTRO_SCRIPT } from '@/lib/intro';
 import { VIEW_SCRIPT } from '@/lib/views';
 import SquareCursor from '@/components/SquareCursor';
 import "./globals.css";
+// Loaded here, not where it is used: as a stylesheet of its own per page, the
+// dev server can lose it (a 404 and a "[object Event]" error).
+import "@/components/related-art/related-art.css";
+import "@/components/related-art/sundial-art.css";
 
 // Defaults for every page. Pages set their own title, description and
 // canonical; link-preview images come from opengraph-image.png and

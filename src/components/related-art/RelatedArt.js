@@ -1,11 +1,11 @@
 import { CaretDown, Check, Horse, PushPin } from '@phosphor-icons/react/ssr';
 import { experience } from '@/lib/content';
-import './related-art.css';
+import { AgentLayers, ArcMove, BlockTower, MarbleRun, PhotoPrinter } from './SundialArt';
 
 // Small paper objects for the left space of a RelatedCard. Each is plain
 // markup and CSS: still at rest, with one soft motion while the card is
 // hovered (fine pointers only) or focused from the keyboard. Styles are
-// `.ra-*` in related-art.css.
+// `.ra-*` in related-art.css, loaded once by the root layout.
 
 const Lines = ({ count, className = 'ra-line' }) =>
   Array.from({ length: count }, (_, i) => <span key={i} className={className} style={{ '--i': i }} />);
@@ -393,6 +393,7 @@ export function LiveCollection() {
         </g>
         {/* the collection tray, drawn at 72% so the rest has room */}
         <g transform="translate(56 41) scale(0.72) translate(-56 -41)">
+        <g className="ra-tray-dip">
         <path className="ra-tray" d="M29.5 19.5h53l-6 43h-41Z" />
         <path className="ra-bolt" d="M58.5 28 49.5 42.5h6.5L53.5 54 63 39.5h-6.5Z" />
         <g className="ra-rays">
@@ -405,6 +406,7 @@ export function LiveCollection() {
           <path d="M42 30.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7Z" />
           <path d="M68 47.5l.6 1.5 1.5.6-1.5.6-.6 1.5-.6-1.5-1.5-.6 1.5-.6Z" style={{ '--i': 1 }} />
           <path d="M45 50.5l.5 1.2 1.2.5-1.2.5-.5 1.2-.5-1.2-1.2-.5 1.2-.5Z" style={{ '--i': 2 }} />
+        </g>
         </g>
         </g>
         {/* sync nodes */}
@@ -458,7 +460,14 @@ export function PinnedEnv() {
 
 // The art for a card linking to `href`: a job's badge with its logo, the
 // drawing wall for the 365 Days pages, the pillar sign for Mnemonic
-// signages, and the note for anything else.
+// signages, each Sundial musing's own scene, and the note for anything else.
+const SUNDIAL = {
+  '/musings/gnomon_design_system': AgentLayers,
+  '/musings/funnel_report': MarbleRun,
+  '/musings/motion_in_code': ArcMove,
+  '/musings/photo_booth': PhotoPrinter,
+  '/musings/website_and_docs': BlockTower,
+};
 export function artFor(href) {
   const job = experience.find((item) => `/${item.slug}` === href);
   if (job?.image) return <Badge logo={job.image} />;
@@ -468,5 +477,6 @@ export function artFor(href) {
   if (href === '/postman/live-collections') return <LiveCollection />;
   if (href === '/postman/pinned-environments') return <PinnedEnv />;
   if (href === '/hypersonix/work') return <WorkWallSlice />;
-  return <WritingNote />;
+  const Art = SUNDIAL[href] ?? WritingNote;
+  return <Art />;
 }
