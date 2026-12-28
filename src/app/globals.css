@@ -985,6 +985,14 @@ html[data-square-cursor] * {
   font-weight: 600;
   color: var(--color-ink);
 }
+.musing code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--body) 7%, transparent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85em;
+  color: var(--color-ink);
+}
 .musing ol,
 .musing ul {
   display: flex;

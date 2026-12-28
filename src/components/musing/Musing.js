@@ -76,11 +76,15 @@ export function Source({ href, children }) {
 //   src, alt, width, height   an image
 //   video                      a short clip in place of an image
 //   vimeo, poster, aspect      a Vimeo video { id, hash } and its cover
-export function Figure({ src, alt, width, height, video, vimeo, poster, aspect, title, caption }) {
+//   film, poster, aspect       a video file of our own, with sound, played behind
+//                              its cover with our controls (like the films),
+//                              muted until the reader turns the sound on
+//                              (`silent` if it has none: no sound button)
+export function Figure({ src, alt, width, height, video, vimeo, film, silent, poster, aspect, title, caption }) {
   return (
     <figure className="flex flex-col gap-2">
-      {vimeo ? (
-        <YouTubeEmbed vimeo={vimeo} poster={poster} aspect={aspect} title={title ?? alt} />
+      {vimeo || film ? (
+        <YouTubeEmbed vimeo={vimeo} src={film} startMuted silent={silent} poster={poster} aspect={aspect} title={title ?? alt} />
       ) : video ? (
         <div className="relative overflow-hidden rounded-xl bg-body/[0.04] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]" style={{ aspectRatio: aspect }}>
           <AutoVideo src={video} aria-label={alt} className="block size-full object-cover" />
@@ -88,6 +92,26 @@ export function Figure({ src, alt, width, height, video, vimeo, poster, aspect, 
       ) : (
         <ZoomImage src={src} alt={alt} width={width} height={height} />
       )}
+      {caption && <figcaption className="text-[15px] text-body/70">{caption}</figcaption>}
+    </figure>
+  );
+}
+
+// Two or more images side by side under one caption, each opening large.
+// Crop them to the same proportions so the row lines up.
+// An image marked `wide` takes a whole row of its own, so two above one wide
+// below makes a small grid.
+//   images   [{ src, alt, width, height, wide }]
+export function FigureRow({ images, caption }) {
+  return (
+    <figure className="flex flex-col gap-2">
+      <div className="grid grid-cols-2 items-start gap-3">
+        {images.map(({ wide, ...image }) => (
+          <div key={image.src} className={wide ? 'col-span-2' : undefined}>
+            <ZoomImage {...image} />
+          </div>
+        ))}
+      </div>
       {caption && <figcaption className="text-[15px] text-body/70">{caption}</figcaption>}
     </figure>
   );

@@ -16,16 +16,20 @@ import { ArrowCounterClockwise, ArrowsOutSimple, Pause, Play, SpeakerHigh, Speak
 //   src      a video file of our own to play instead of YouTube (needs a
 //            poster): the cover swaps to it with our own controls (see
 //            OwnVideo and VideoSurface below)
+//   startMuted  a `src` video starts with its sound off (the speaker button
+//            turns it on); films start with sound
+//   silent   a `src` video with no sound at all: muted, without the speaker
+//            button
 // The frame, with a hairline drawn over its edge (above the cover and the
 // player) so a near-white frame still reads against the page.
 const FRAME =
   'group/frame relative aspect-video w-full overflow-hidden rounded-xl bg-body/[0.06] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_0_1px_rgb(0_0_0/0.08)]';
 
-export default function YouTubeEmbed({ id, src, vimeo, title, poster, aspect }) {
+export default function YouTubeEmbed({ id, src, vimeo, title, poster, aspect, startMuted, silent }) {
   const [playing, setPlaying] = useState(false);
 
   const player = src ? (
-    <OwnVideo src={src} title={title} />
+    <OwnVideo src={src} title={title} startMuted={startMuted} silent={silent} />
   ) : vimeo ? (
     <iframe
       src={`https://player.vimeo.com/video/${vimeo.id}?h=${vimeo.hash}&autoplay=1&dnt=1&title=0&byline=0&portrait=0`}
@@ -111,11 +115,11 @@ export default function YouTubeEmbed({ id, src, vimeo, title, poster, aspect }) 
 // page (the storybook's backdrop). The larger copy picks up where the small
 // one was; on close the small one sits paused at that point. Sound on or off
 // carries across.
-function OwnVideo({ src, title }) {
+function OwnVideo({ src, title, startMuted = false, silent = false }) {
   const small = useRef(null);
   const large = useRef(null);
   const [open, setOpen] = useState(false);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(startMuted || silent);
   const handoff = useRef({ time: 0, playing: true });
 
   const expand = () => {
@@ -160,7 +164,7 @@ function OwnVideo({ src, title }) {
         title={title}
         autoPlay
         muted={muted}
-        onMute={setMuted}
+        onMute={silent ? undefined : setMuted}
         className="absolute inset-0"
         corner={
           <button type="button" onClick={expand} aria-label={`Watch ${title} larger`} title="Watch larger" className={CORNER_BUTTON}>
@@ -181,7 +185,7 @@ function OwnVideo({ src, title }) {
               autoPlay={handoff.current.playing}
               startAt={handoff.current.time}
               muted={muted}
-              onMute={setMuted}
+              onMute={silent ? undefined : setMuted}
               className="relative aspect-video w-full overflow-hidden rounded-xl shadow-2xl"
               corner={
                 <Dialog.Close aria-label="Close" title="Close" className={CORNER_BUTTON}>
@@ -205,6 +209,7 @@ const CORNER_BUTTON =
 // beside `corner` (expand, or close in the lightbox), and a thin timeline
 // flush with the bottom edge that only shows progress. While it plays the buttons fade out
 // until the pointer is over it; clicking the picture also plays or pauses.
+// Without `onMute` (a silent video) there is no sound button.
 function VideoSurface({ videoRef, src, title, autoPlay, startAt = 0, muted, onMute, corner, className }) {
   const bar = useRef(null);
   const [playing, setPlaying] = useState(false);
@@ -299,15 +304,17 @@ function VideoSurface({ videoRef, src, title, autoPlay, startAt = 0, muted, onMu
         >
           <ArrowCounterClockwise weight="bold" aria-hidden className="size-4" />
         </button>
-        <button
-          type="button"
-          onClick={() => onMute(!muted)}
-          aria-label={muted ? 'Turn sound on' : 'Mute'}
-          title={muted ? 'Sound on' : 'Mute'}
-          className={CORNER_BUTTON}
-        >
-          {muted ? <SpeakerSlash weight="bold" aria-hidden className="size-4" /> : <SpeakerHigh weight="bold" aria-hidden className="size-4" />}
-        </button>
+        {onMute && (
+          <button
+            type="button"
+            onClick={() => onMute(!muted)}
+            aria-label={muted ? 'Turn sound on' : 'Mute'}
+            title={muted ? 'Sound on' : 'Mute'}
+            className={CORNER_BUTTON}
+          >
+            {muted ? <SpeakerSlash weight="bold" aria-hidden className="size-4" /> : <SpeakerHigh weight="bold" aria-hidden className="size-4" />}
+          </button>
+        )}
         {corner}
       </div>
 
