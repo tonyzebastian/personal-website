@@ -310,7 +310,12 @@ export default function SiteShell({
     [focusOnMount],
   );
   const readable = (path) => !path.startsWith('/playground') && !fillPaths.includes(path);
-  useSmoothScroll(showFullPage || isDesktop === null ? null : isDesktop ? listScroller : 'window', { reduceMotion });
+  // Below 1024px the page itself is the list's scroller; while the bottom sheet
+  // is open it stands down, or it would take the wheel from the sheet.
+  useSmoothScroll(
+    showFullPage || isDesktop === null ? null : isDesktop ? listScroller : open ? null : 'window',
+    { reduceMotion },
+  );
   useSmoothScroll(open && isDesktop && readable(pendingPath ?? pathname) ? panelScroller : null, { reduceMotion });
   useSmoothScroll(showFullPage && readable(pathname) ? 'window' : null, { reduceMotion });
 
