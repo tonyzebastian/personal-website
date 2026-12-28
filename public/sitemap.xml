@@ -103,6 +103,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.tonyzeb.com/musings/gnomon_design_system</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tonyzeb.com/musings/website_and_docs</loc>
+    <lastmod>2026-06-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tonyzeb.com/musings/photo_booth</loc>
+    <lastmod>2026-07-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tonyzeb.com/musings/motion_in_code</loc>
+    <lastmod>2026-08-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://www.tonyzeb.com/musings/funnel_report</loc>
+    <lastmod>2026-10-01</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.tonyzeb.com/musings/perceived_wait</loc>
     <lastmod>2024-05-01</lastmod>
     <changefreq>yearly</changefreq>

@@ -36,6 +36,13 @@ export const experience = [
       "I loved that breadth. The team encouraged us to use AI, try things, and show working ideas. I learned a lot from the people around me and grew into a design engineering role, taking on more responsibility for building what I designed.",
       "Sundial also helped me understand the kind of team I work best in. I like knowing the people I am building with, being able to talk through an idea directly, and having room to contribute wherever my skills are useful. I want to keep that range in whatever I do next.",
     ],
+    related: [
+      { title: 'Building a design system with agents', href: '/musings/gnomon_design_system' },
+      { title: 'How many leads did we get?', href: '/musings/funnel_report' },
+      { title: 'My favorite thing next to product design', href: '/musings/motion_in_code' },
+      { title: 'Sundials, cookies and a photo booth', href: '/musings/photo_booth' },
+      { title: "Old tech debt doesn't have to wait anymore", href: '/musings/website_and_docs' },
+    ],
     items: [],
   },
   {
@@ -186,6 +193,61 @@ export const experience = [
 // of a job page. `excerpt` is the opening of each piece, shown as the
 // page on its carousel card (it fades out, so a couple of paragraphs is plenty).
 export const musings = [
+  {
+    name: 'Building a design system with agents',
+    date: 'Oct 2026',
+    link: '/musings/gnomon_design_system',
+    summary: 'How AI sped up Gnomon, and what was still manual.',
+    readTime: '5 min read',
+    excerpt: [
+      "In September 2026 I built Gnomon, the design system for Sundial's product, with one of our engineers, Hetav Desai. It took about two weeks from the first audit to a merged foundation.",
+      'AI made most of that work fast, from the audit and color exploration to the component code, two large migrations and even adoption.',
+    ],
+  },
+  {
+    name: 'How many leads did we get?',
+    date: 'Oct 2026',
+    link: '/musings/funnel_report',
+    summary: 'A funnel report leadership and sales could inspect and trust.',
+    readTime: '2 min read',
+    excerpt: [
+      'At Sundial I ended up doing a bit of what people now call GTM engineering: building the systems behind sales and marketing.',
+      'It started with a question nobody could answer properly: how many leads did we get?',
+    ],
+  },
+  {
+    name: 'My favorite thing next to product design',
+    date: 'Aug 2026',
+    link: '/musings/motion_in_code',
+    summary: 'Explainers, a launch video and social clips made in Remotion.',
+    readTime: '2 min read',
+    excerpt: [
+      "For me, that's always been animation. At Sundial I got to make a lot of explainers and animated visuals, and I moved most of that from After Effects and Jitter into code, using Remotion.",
+      'Somewhere along the way I stopped thinking of it as animating.',
+    ],
+  },
+  {
+    name: 'Sundials, cookies and a photo booth',
+    date: 'Jul 2026',
+    link: '/musings/photo_booth',
+    summary: 'An iPad photo booth for our first conference, Snowflake Summit.',
+    readTime: '2 min read',
+    excerpt: [
+      "Snowflake Summit in June 2026 was a lot of fun, and it came with two firsts: my first trip to the US, and Sundial's first conference since the company started.",
+      'We had no idea what other booths would bring.',
+    ],
+  },
+  {
+    name: "Old tech debt doesn't have to wait anymore",
+    date: 'Jun 2026',
+    link: '/musings/website_and_docs',
+    summary: "Moving Sundial's website off Framer and the docs to Fumadocs.",
+    readTime: '5 min read',
+    excerpt: [
+      "In 2026 I moved Sundial's website from Framer into code and our docs from Docusaurus to Fumadocs.",
+      'For most of my career, work like this was something you had to ask for. With coding agents, both migrations took me a few days.',
+    ],
+  },
   {
     name: 'Reduce perceived wait times through visual delight',
     date: 'May 2024',
