@@ -7,13 +7,14 @@ import Playground from '@/components/Playground';
 import IntroFlow from '@/components/IntroFlow';
 import LiquidGradient from '@/components/LiquidGradient';
 import SideProjects from '@/components/SideProjects';
-import { archivedProjects, bio, musings, sideProjects } from '@/lib/content';
+import { archivedProjects, bio, caseStudies, musings, sideProjects } from '@/lib/content';
 import { playground } from '@/lib/playground';
 
-// The reading column: 512px, centred, with the page gutters.
+// The reading column: 512px, centred, with the page gutters. On wide
+// screens it centres in the left share, which the panel leaves free.
 function Column({ className = '', children }) {
   return (
-    <div className={`px-6 md:px-8 ${className}`}>
+    <div className={`px-6 md:px-8 lg:w-(--list-share) ${className}`}>
       <div className="mx-auto w-full max-w-lg">{children}</div>
     </div>
   );
@@ -38,6 +39,12 @@ export default function HomeList() {
     <IntroFlow className="flex flex-col gap-16 pt-16 pb-24 lg:pt-24 lg:pb-20">
       <Column className="intro-hero">
         <Hero />
+      </Column>
+
+      {/* Case studies: the Musings rail again, each card opening its case
+          study full width. */}
+      <Column>
+        <Musings items={caseStudies} name="studies" title="Case studies" />
       </Column>
 
       {/* Side projects: things I run or make outside work, each with its logo

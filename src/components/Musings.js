@@ -1,21 +1,26 @@
 'use client';
 
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import CardCover from '@/components/CardCover';
 import Row from '@/components/Row';
 import { ActivePathContext, PanelLink } from '@/components/panel/ActivePath';
 import ViewToggle from '@/components/ViewToggle';
 import { MORPH, STAGGER, cloneBox, cloneLayer, cloneText, finishMorph, flipBox, flipText, measure } from '@/lib/morph';
 import { VIEW_KEYS } from '@/lib/views';
 
-// The Musings section of the home page, after the Thoughts rail on
+// The Musings and Case studies sections of the home page, after the Thoughts rail on
 // justinschueler.com. Two views of the same pieces, switched from the header:
 //   cards  a rail of paper cards, each a miniature of the article (title, date
-//          and its opening paragraphs, fading out). It snaps to the column's
+//          and its opening paragraphs, fading out, or its `cover` drawing in
+//          their place). It snaps to the column's
 //          left edge and runs out to the edge of the list area; cards that are
 //          not current shrink and fade. Swipe, scroll or drag it; click a side
 //          card to bring it forward, the front one to read it
 //   list   the plain rows
-// The view lives on <html data-musings> (set before paint by
+// Musings passes nothing but its items; Case studies names itself (`name`, the
+// key in lib/views.js, and `title`) and puts the company where the date goes.
+//
+// The view lives on <html data-{name}> (set before paint by
 // VIEW_SCRIPT in lib/views.js for returning visitors), so the server renders both and
 // CSS shows one: no flash, nothing to hydrate first. globals.css has the styles
 // (.musings-*).
@@ -25,35 +30,35 @@ import { VIEW_KEYS } from '@/lib/views';
 // out over it, the paper grows out of its row or shrinks back into it, and the
 // section's height eases to fit.
 
-const getView = () =>
-  typeof document !== 'undefined' && document.documentElement.dataset.musings === 'list' ? 'list' : 'cards';
+const getView = (name) =>
+  typeof document !== 'undefined' && document.documentElement.dataset[name] === 'list' ? 'list' : 'cards';
 
-export default function Musings({ items }) {
+export default function Musings({ items, name = 'musings', title = 'Musings' }) {
   const [view, setView] = useState('cards');
   const sectionRef = useRef(null);
   const railRef = useRef(null);
   const busy = useRef(null); // the morph under way: { animations, clones }
 
   useEffect(() => {
-    setView(getView());
+    setView(getView(name));
     return () => finishMorph(busy);
-  }, []);
+  }, [name]);
 
   const switchTo = useCallback((next) => {
     const section = sectionRef.current;
-    if (!section || getView() === next) return;
+    if (!section || getView(name) === next) return;
     finishMorph(busy);
 
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const from = getView();
+    const from = getView(name);
     const panes = section.querySelector('[data-panes]');
     const before = reduce ? null : snapshot(section, from);
     const fromHeight = panes.getBoundingClientRect().height;
 
-    document.documentElement.dataset.musings = next;
+    document.documentElement.dataset[name] = next;
     setView(next);
     try {
-      localStorage.setItem(VIEW_KEYS.musings, next);
+      localStorage.setItem(VIEW_KEYS[name], next);
     } catch {}
 
     const toHeight = panes.getBoundingClientRect().height;
@@ -91,7 +96,7 @@ export default function Musings({ items }) {
         animations.push(
           old.animate(
             [
-              { transform: `scale(${a[part].k})`, opacity: 1 },
+              { transform: `scale(${a[part].k})`, opacity: a.shown },
               {
                 transform: `translate(${b[part].left - a[part].left}px, ${b[part].top - a[part].top}px) scale(${(b[part].font / a[part].font) * a[part].k})`,
                 opacity: 0,
@@ -132,8 +137,8 @@ export default function Musings({ items }) {
         animations.push(
           old.animate(
             [
-              { transform: `scale(${a.paper.k})`, opacity: 1 },
-              { opacity: 0.6, offset: 0.35 },
+              { transform: `scale(${a.paper.k})`, opacity: a.shown },
+              { opacity: 0.6 * a.shown, offset: 0.35 },
               {
                 transform: `translate(${b.row.left - a.paper.left}px, ${b.row.top - a.paper.top}px) scale(${b.row.width / (a.paper.width / a.paper.k)}, ${b.row.height / (a.paper.height / a.paper.k)})`,
                 opacity: 0,
@@ -149,16 +154,17 @@ export default function Musings({ items }) {
       () => finishMorph(busy),
       () => {},
     );
-  }, []);
+  }, [name]);
 
   return (
-    <section ref={sectionRef} aria-labelledby="musings" className="relative flex flex-col gap-2">
+    <section ref={sectionRef} aria-labelledby={name} data-rail={name} className="relative flex flex-col gap-2">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="musings" className="font-sans text-base font-semibold tracking-normal">
-          Musings
+        <h2 id={name} className="font-sans text-base font-semibold tracking-normal">
+          {title}
         </h2>
         <ViewToggle
-          name="musings"
+          name={name}
+          label={title}
           view={view}
           onChange={switchTo}
           options={[
@@ -177,7 +183,7 @@ export default function Musings({ items }) {
           ))}
         </div>
         <div className="musings-cards">
-          <Rail items={items} railRef={railRef} />
+          <Rail items={items} label={title} railRef={railRef} />
         </div>
       </div>
     </section>
@@ -197,10 +203,19 @@ export default function Musings({ items }) {
 //   keys  left and right arrows
 const SPRING = 320; // stiffness; damping is critical (2√k), so no overshoot (~97% there in 300ms)
 const THROW = 0.22; // seconds a drag's release speed is projected forward to pick the card
-const SIDE = { scale: 0.88, opacity: 0.65 }; // a card one slot or more away
-const SIDE_NARROW = { scale: 0.94, opacity: 0.65 }; // below 768px
+const SIDE_SCALE = 0.88; // a card one slot or more away
+const SIDE_SCALE_NARROW = 0.94; // below 768px
+// A card's opacity by how many slots it is from the front: the row dissolves
+// by the fourth card instead of running off the edge of the screen.
+const FADE = [1, 0.65, 0.3, 0];
 
-function Rail({ items, railRef }) {
+function fadeAt(slots) {
+  const i = Math.min(FADE.length - 1, Math.floor(slots));
+  const next = FADE[Math.min(FADE.length - 1, i + 1)];
+  return FADE[i] + (next - FADE[i]) * (slots - i) * (i < FADE.length - 1 ? 1 : 0);
+}
+
+function Rail({ items, label, railRef }) {
   const [current, setCurrent] = useState(0);
   const currentRef = useRef(0);
   const motion = useRef({ x: 0, v: 0, target: 0, frame: 0, k: SPRING });
@@ -238,11 +253,15 @@ function Rail({ items, railRef }) {
     if (!rail) return;
     const gap = step(rail);
     rail.scrollLeft = motion.current.x;
-    const side = matchMedia('(min-width: 768px)').matches ? SIDE : SIDE_NARROW;
+    const side = matchMedia('(min-width: 768px)').matches ? SIDE_SCALE : SIDE_SCALE_NARROW;
     rail.querySelectorAll('[data-card]').forEach((card, index) => {
-      const d = Math.min(1, Math.abs(index * gap - motion.current.x) / gap);
-      card.style.scale = String(1 - (1 - side.scale) * d);
-      card.style.opacity = String(1 - (1 - side.opacity) * d);
+      const slots = Math.abs(index * gap - motion.current.x) / gap;
+      const opacity = fadeAt(slots);
+      card.style.scale = String(1 - (1 - side) * Math.min(1, slots));
+      card.style.opacity = String(opacity);
+      // A card too faint to see can't be clicked (it still takes keyboard
+      // focus, which brings it to the front).
+      card.style.pointerEvents = opacity < 0.1 ? 'none' : '';
     });
     const nearest = Math.max(0, Math.min(count - 1, Math.round(motion.current.x / gap)));
     if (nearest !== currentRef.current) {
@@ -324,7 +343,7 @@ function Rail({ items, railRef }) {
       const gap = step(rail);
       const index = m.index ?? currentRef.current;
       if (m.running && m.gap) {
-        // Mid-glide (the panel opening narrows the list while a clicked card
+        // Mid-glide (the list changes width, say a window resize, while a card
         // slides forward): carry the glide over to the new spacing and keep
         // going, so card and panel move together.
         const ratio = gap / m.gap;
@@ -495,7 +514,7 @@ function Rail({ items, railRef }) {
       <div
         ref={railRef}
         role="region"
-        aria-label="Musings"
+        aria-label={label}
         className="musings-rail"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -510,7 +529,7 @@ function Rail({ items, railRef }) {
             data-item
             data-current={index === current ? '' : undefined}
             className="musings-card relative"
-            style={index === 0 ? undefined : { scale: 'var(--side-scale)', opacity: 0.65 }}
+            style={index === 0 ? undefined : { scale: 'var(--side-scale)', opacity: fadeAt(index) }}
           >
             <PanelLink href={musing.link} draggable={false} className="group/card block rounded-[6px] outline-none" onFocus={() => index !== current && goTo(index)}>
               <span data-doc className="musings-doc relative block aspect-[1/1.15]">
@@ -523,12 +542,13 @@ function Rail({ items, railRef }) {
                     {musing.date}
                   </span>
                   <span data-fade className="musings-page-body block min-h-0 flex-1 overflow-hidden text-body">
-                    {musing.excerpt?.map((text) => (
+                    {!musing.cover && musing.excerpt?.map((text) => (
                       <span key={text} className="block">
                         {text}
                       </span>
                     ))}
                   </span>
+                  {musing.cover && <CardCover src={musing.cover} current={index === current} />}
                 </span>
               </span>
               {/* For screen readers only (hidden in globals.css): the card
@@ -566,7 +586,8 @@ function step(rail) {
 
 // Where each piece of each item sits in a view, in screen pixels. `k` is the
 // scale the element is drawn at (a side card is shrunk), so text can be sized
-// against what is actually on screen.
+// against what is actually on screen. `shown` is the opacity it is drawn at (a
+// card further along the rail is fainter), so its copy starts from there.
 function snapshot(section, view) {
   const pane = section.querySelector(view === 'list' ? '.musings-list' : '.musings-cards');
   return [...pane.querySelectorAll('[data-item]')].map((item) => {
@@ -574,6 +595,7 @@ function snapshot(section, view) {
     const pick = (selector) => [...item.querySelectorAll(selector)].find(visible);
     const row = item.querySelector('a');
     return {
+      shown: Number(getComputedStyle(item).opacity),
       row: row && measure(row, false),
       paper: measure(item.querySelector('[data-morph="paper"]')),
       title: measure(pick('[data-morph="title"]')),

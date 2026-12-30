@@ -188,6 +188,32 @@ export const experience = [
   },
 ];
 
+// Home list of case studies, in the same rail as the musings. `date` is the
+// small line under a card's title: here, the company. `excerpt` is taken from
+// the opening of the case study itself. Each opens full width.
+// Pinned Environments and the Hypersonix work are left out on purpose: they are
+// reached from their company pages.
+export const caseStudies = [
+  {
+    name: 'New Trial Experiences',
+    date: 'Postman',
+    link: '/postman/new-trial-experiences',
+    excerpt: [
+      "As part of Postman's Growth team, I led the redesign of trial experiences to make them more timely, contextual, and value-driven.",
+      "Teams previously discovered trials too late, onboarding felt disruptive, and communication didn't clearly show value or next steps.",
+    ],
+  },
+  {
+    name: 'Live Collections',
+    date: 'Postman',
+    link: '/postman/live-collections',
+    excerpt: [
+      'This 0 to 1 project introduced observability in Postman through Live Collections.',
+      "Instead of treating observability as a separate monitoring tool, we built it directly into Postman's most-used feature: collections.",
+    ],
+  },
+];
+
 // Home list of musings. `readTime` matches the one on the musing's own page;
 // it and `summary` (two lines at most) show on the musing's card at the end
 // of a job page. `excerpt` is the opening of each piece, shown as the
@@ -197,6 +223,7 @@ export const musings = [
     name: 'Building a design system with agents',
     date: 'Oct 2026',
     link: '/musings/gnomon_design_system',
+    cover: '/covers/gnomon_design_system',
     summary: 'How AI sped up Gnomon, and what was still manual.',
     readTime: '5 min read',
     excerpt: [
@@ -208,6 +235,7 @@ export const musings = [
     name: 'How many leads did we get?',
     date: 'Oct 2026',
     link: '/musings/funnel_report',
+    cover: '/covers/funnel_report',
     summary: 'A funnel report leadership and sales could inspect and trust.',
     readTime: '2 min read',
     excerpt: [
@@ -219,6 +247,7 @@ export const musings = [
     name: 'My favorite thing next to product design',
     date: 'Aug 2026',
     link: '/musings/motion_in_code',
+    cover: '/covers/motion_in_code',
     summary: 'Explainers, a launch video and social clips made in Remotion.',
     readTime: '2 min read',
     excerpt: [
@@ -230,6 +259,7 @@ export const musings = [
     name: 'Sundials, cookies and a photo booth',
     date: 'Jul 2026',
     link: '/musings/photo_booth',
+    cover: '/covers/photo_booth',
     summary: 'An iPad photo booth for our first conference, Snowflake Summit.',
     readTime: '2 min read',
     excerpt: [
@@ -241,6 +271,7 @@ export const musings = [
     name: "Old tech debt doesn't have to wait anymore",
     date: 'Jun 2026',
     link: '/musings/website_and_docs',
+    cover: '/covers/website_and_docs',
     summary: "Moving Sundial's website off Framer and the docs to Fumadocs.",
     readTime: '5 min read',
     excerpt: [

@@ -36,6 +36,12 @@ export default function MotionInCode() {
           Our old website was on Framer, and some features were hard to explain in a sentence or a screenshot. So I made
           short animations that showed how data moved through them and what each part did.
         </p>
+        <Figure
+          video={`${MEDIA}/context-layer.mp4`}
+          alt="A card titled Rich Context Layer, where data sources connect to the Sundial logo one by one, then give way to a web of linked points around it"
+          aspect={996 / 492}
+          caption="Rich Context Layer: how Sundial learns a business from its data sources."
+        />
       </section>
 
       <section>

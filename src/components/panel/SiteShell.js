@@ -12,7 +12,7 @@ import PanelBlur from './PanelBlur';
 import PanelHeader from './PanelHeader';
 import PanelSkeleton from './PanelSkeleton';
 import useSmoothScroll from './useSmoothScroll';
-import { CONTENT_EXIT, CONTENT_FADE, PANEL_SHARE, PANEL_SLIDE, SKELETON_DELAY, SPLIT_FROM } from './config';
+import { CONTENT_EXIT, CONTENT_FADE, PANEL_MAX, PANEL_SHARE, PANEL_SLIDE, SKELETON_DELAY, SPLIT_FROM } from './config';
 
 // The sheet (and its dialog code) is only needed on narrow screens.
 const PanelSheet = dynamic(() => import('./PanelSheet'), { ssr: false });
@@ -45,8 +45,8 @@ function useIsDesktop() {
 // so Back (or closing) always returns home rather than stepping through
 // every page opened.
 //
-// Wide screens: the list sits centred; opening a panel pushes it into the
-// left share of the screen while the panel slides in on the right.
+// Wide screens: the list always rests in the left share of the screen, and the
+// panel slides in over the empty space on the right, so the list never moves.
 // Narrow screens: the list stays put and the panel is a sheet over it.
 //
 // The panel reacts to a click straight away: it opens (or closes) at once,
@@ -157,29 +157,19 @@ export default function SiteShell({
   const activePath = open ? (pendingPath ?? pathname) : null;
 
   // Opening or closing the side panel. The panel's slot takes its new width in
-  // one step (so the list re-wraps once, not on every frame), then the list
-  // and the panel card slide from where they were to where they now sit,
-  // animating only transforms (FLIP). Interrupting a slide starts the next
-  // one from wherever things are on screen.
+  // one step, then the card slides from where it was to where it now sits,
+  // animating only its transform (FLIP). The list stays still. Interrupting a
+  // slide starts the next one from wherever the card is on screen.
   const wasOpenForSlide = useRef(open);
   useLayoutEffect(() => {
     if (wasOpenForSlide.current === open) return;
     wasOpenForSlide.current = open;
-    const list = listRef.current;
     const card = cardRef.current;
-    if (!isDesktop || reduceMotion || !list || !card) return;
-    // How far the slot moved: the panel's share of the shell.
-    const slot = (list.parentElement.clientWidth * PANEL_SHARE) / 100;
-    const sign = open ? 1 : -1;
-    // The list's centre moves by half the slot, the card by all of it.
-    for (const [el, distance] of [
-      [list, (sign * slot) / 2],
-      [card, sign * slot],
-    ]) {
-      const current = new DOMMatrix(getComputedStyle(el).transform).m41;
-      el.getAnimations().forEach((animation) => animation.cancel());
-      el.animate([{ transform: `translateX(${distance + current}px)` }, { transform: 'translateX(0)' }], PANEL_SLIDE);
-    }
+    if (!isDesktop || reduceMotion || !card) return;
+    const distance = open ? card.offsetWidth : -card.offsetWidth;
+    const current = new DOMMatrix(getComputedStyle(card).transform).m41;
+    card.getAnimations().forEach((animation) => animation.cancel());
+    card.animate([{ transform: `translateX(${distance + current}px)` }, { transform: 'translateX(0)' }], PANEL_SLIDE);
   }, [open, isDesktop, reduceMotion]);
 
   useEffect(() => {
@@ -346,7 +336,11 @@ export default function SiteShell({
   return (
     <LazyMotion features={loadFeatures} strict>
       <MotionConfig reducedMotion="user">
-        <div className="site-shell surface-canvas min-h-dvh lg:flex lg:h-dvh lg:overflow-hidden" onClickCapture={onClickCapture}>
+        <div
+          style={{ '--panel-width': `min(${PANEL_SHARE}vw, ${PANEL_MAX}px)`, '--list-share': 'calc(100vw - var(--panel-width))' }}
+          className="site-shell surface-canvas relative min-h-dvh lg:flex lg:h-dvh lg:overflow-hidden"
+          onClickCapture={onClickCapture}
+        >
           {/* The list carries the surface itself: as a container it is its own
               layer, so the hero image can only blend with what is inside it.
               On wide screens it sits 16px in from the top and bottom, like the
@@ -372,13 +366,15 @@ export default function SiteShell({
               data-fills=""
               aria-label="Details"
               inert={!open}
-              style={{ width: open ? `${PANEL_SHARE}%` : '0%' }}
-              className="relative z-10 hidden h-full shrink-0 lg:block"
+              style={{ width: open ? 'var(--panel-width)' : 0 }}
+              // Lies over the list area (its right side is empty) instead of
+              // taking space from it.
+              className="absolute inset-y-0 right-0 z-10 hidden lg:block"
             >
               {/* Fixed at its open width and pinned to the left edge of its slot.
                   With the slot closed it sits just past the right edge of the
                   screen (the shell clips it); the slide above moves it in and out. */}
-              <div ref={cardRef} className="absolute inset-y-0 left-0 py-4 pr-4" style={{ width: `${PANEL_SHARE}vw` }}>
+              <div ref={cardRef} className="absolute inset-y-0 left-0 py-4 pr-4" style={{ width: 'var(--panel-width)' }}>
                 <div className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-paper">
                   <PanelHeader
                     href={open ? pendingPath ?? pathname : null}

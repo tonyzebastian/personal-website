@@ -1,6 +1,7 @@
 'use client';
 
-// The view switch in a home section's header (Musings, Playground): two words,
+// The view switch in a home section's header (Case studies, Musings,
+// Playground): two words,
 // "List" and "Tile". The one showing is in ink with an underline, the other
 // faded. They appear while the pointer is over the section (or focus is inside
 // it), and always on touch screens. Which one is on comes from <html
@@ -9,10 +10,11 @@
 // (z-10): the Musings rail reaches up over the header to leave room for card
 // shadows and would otherwise take clicks on the lower half of the words.
 //   name     the section, as in <html data-{name}="list">
+//   label    the section's title, for screen readers (default: its name)
 //   options  [{ value, label }], the default view last
-export default function ViewToggle({ name, view, onChange, options }) {
+export default function ViewToggle({ name, label = `${name[0].toUpperCase()}${name.slice(1)}`, view, onChange, options }) {
   return (
-    <div role="group" aria-label={`${name[0].toUpperCase()}${name.slice(1)} view`} data-toggle={name} className="view-toggle relative z-10 -mr-0.5 flex">
+    <div role="group" aria-label={`${label} view`} data-toggle={name} className="view-toggle relative z-10 -mr-0.5 flex">
       {options.map(({ value, label }) => (
         <button
           key={value}

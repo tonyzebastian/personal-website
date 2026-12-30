@@ -3,12 +3,18 @@
 // From this width the panel opens beside the list; below it, as a sheet.
 export const SPLIT_FROM = 1024; // Tailwind lg: keep the lg: classes in SiteShell in step
 
-// Share of the screen the panel takes when open (the list keeps the rest).
+// Share of the screen the panel takes when open. The list always rests in the
+// remaining share on the left, so the panel slides over empty space and the
+// list never moves or re-wraps.
 export const PANEL_SHARE = 60;
 
-// Side panel opening and closing (wide screens). The layout jumps to its new
-// shape at once; the list and the panel card then slide there with transforms
-// only (Web Animations, so it runs off the main thread while the page loads).
+// The panel stops growing at this width (px), reached on a 1600px screen. Past
+// that the extra room goes to the list, which so rests nearer the middle.
+export const PANEL_MAX = 960;
+
+// Side panel opening and closing (wide screens). The panel card slides with
+// transforms only (Web Animations, so it runs off the main thread while the
+// page loads).
 // The curve is an iOS-like drawer: quick to start, long soft landing.
 // 400ms: the curve covers most of the distance in the first half, so it reads
 // as quick while the tail keeps the landing soft.

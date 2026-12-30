@@ -487,11 +487,14 @@ html::after {
   }
 }
 
-/* Musings (components/Musings.js), after the Thoughts rail on
-   justinschueler.com. <html data-musings="list"> picks the list; cards are the
-   default. */
-html[data-musings='list'] .musings-cards,
-html:not([data-musings='list']) .musings-list {
+/* Musings and Case studies (both components/Musings.js, told apart by the
+   section's data-rail), after the Thoughts rail on
+   justinschueler.com. <html data-musings="list"> and <html data-studies="list">
+   pick the list; cards are the default. */
+html[data-musings='list'] [data-rail='musings'] .musings-cards,
+html:not([data-musings='list']) [data-rail='musings'] .musings-list,
+html[data-studies='list'] [data-rail='studies'] .musings-cards,
+html:not([data-studies='list']) [data-rail='studies'] .musings-list {
   display: none;
 }
 
@@ -602,6 +605,8 @@ html:not([data-playground='list']) .playground-list {
   color: var(--ink);
   text-decoration-color: currentColor;
 }
+html[data-studies='list'] [data-toggle='studies'] [data-option='list'],
+html:not([data-studies='list']) [data-toggle='studies'] [data-option='default'],
 html[data-musings='list'] [data-toggle='musings'] [data-option='list'],
 html:not([data-musings='list']) [data-toggle='musings'] [data-option='default'],
 html[data-playground='list'] [data-toggle='playground'] [data-option='list'],
@@ -643,6 +648,30 @@ html:not([data-playground='list']) [data-toggle='playground'] [data-option='defa
     --col: min(32rem, 100cqw - 4rem);
     --side-scale: 0.88;
     gap: 3rem;
+  }
+}
+/* On wide screens the column centres in the left share of the screen
+   (--list-share, set by SiteShell); the rail still runs full width. */
+@media (min-width: 1024px) {
+  .musings-rail {
+    --col: min(32rem, var(--list-share) - 4rem);
+    --edge: calc((var(--list-share) - var(--col)) / 2);
+  }
+  /* The panel lies over the list area, 16px short of the screen's edge: while
+     it is open, trim that strip so cards and the footer don't show past it. */
+  .site-shell > .surface-canvas {
+    clip-path: inset(0);
+    transition: clip-path 300ms var(--ease-snappy);
+  }
+  .site-shell > .surface-canvas[data-panel-open] {
+    clip-path: inset(0 1rem 0 0);
+  }
+}
+/* Just above 1024px the third card still crosses the screen's edge: melt it
+   away there too. Wider screens have room for the whole fade. */
+@media (min-width: 1024px) and (max-width: 1120px) {
+  .musings-rail {
+    mask-image: linear-gradient(to right, #000 calc(100% - 14rem), transparent);
   }
 }
 .musings-rail[data-dragging] {
@@ -694,6 +723,14 @@ html:not([data-playground='list']) [data-toggle='playground'] [data-option='defa
 }
 .musings-page-body > * + * {
   margin-top: 1em;
+}
+/* A drawing in place of the body, edge to edge across the paper (CardCover).
+   The still hides once the loop is drawing over it. */
+.musings-cover {
+  margin: 0 calc(-44 * var(--u)) calc(14 * var(--u));
+}
+.musings-cover[data-playing] img {
+  visibility: hidden;
 }
 @media (hover: hover) and (pointer: fine) {
   .musings-card[data-current] .group\/card:hover .musings-doc {
@@ -855,7 +892,10 @@ html[data-square-cursor] * {
   width: 14px;
   height: 14px;
   background: var(--color-green-700);
-  transition: scale 120ms var(--ease-snappy);
+  transform: scale(var(--bite, 1));
+  transition:
+    scale 120ms var(--ease-snappy),
+    transform 200ms var(--ease-snappy);
 }
 .square-cursor[data-over] .square-cursor-mark {
   scale: 0.6;
@@ -888,6 +928,65 @@ html[data-square-cursor] * {
   transition:
     opacity 200ms var(--ease-snappy),
     translate 200ms var(--ease-snappy);
+}
+
+/* While the bird reads the word, the letter under its beak lifts towards it and
+   the rest step back. */
+.square-cursor-label i {
+  display: inline-block;
+  font-style: normal;
+  transition:
+    opacity 150ms var(--ease-snappy),
+    translate 150ms var(--ease-snappy);
+}
+.square-cursor-label[data-letters] i:not([data-on]) {
+  opacity: 0.6;
+}
+.square-cursor-label i[data-on] {
+  translate: 0 -2px;
+}
+
+/* The ink bird on the label. Its box ends at the label's top edge and clips,
+   so the bird rises from behind the label and drops back down. */
+.square-cursor-bird {
+  position: absolute;
+  bottom: 11px;
+  overflow: hidden;
+}
+.square-cursor-bird > g {
+  transform: translateY(100%);
+  transition: transform 150ms var(--ease-snappy);
+}
+.square-cursor[data-bird] .square-cursor-bird > g {
+  transform: none;
+  transition-duration: var(--rise, 300ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .square-cursor-bird > g {
+    transition: none;
+  }
+}
+
+/* Birds pecking at a cursor left still, and the crumbs they knock off it. They
+   stay on the screen while the pointer moves away, so they have their own
+   layer, just under the cursor. */
+.square-cursor-visitors {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  pointer-events: none;
+}
+.square-cursor-visitors > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+.square-cursor-visitors > i {
+  width: 3px;
+  height: 3px;
+  background: var(--color-green-700);
 }
 
 /* While a side panel is open, the home list steps back so the panel is the

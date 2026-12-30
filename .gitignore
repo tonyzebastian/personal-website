@@ -40,3 +40,6 @@ next-env.d.ts
 
 # Book illustration originals (large PNGs; the site uses the WebP exports)
 /public/book/temp/
+
+# Personal notes, kept on this Mac only
+/docs/

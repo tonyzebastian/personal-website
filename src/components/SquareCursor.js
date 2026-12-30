@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { createMood, createVisits } from '@/lib/cursor-mood';
 
 // The pointer drawn as a small green square, after shahimim.com. It sits
 // exactly on the pointer (no trailing), shrinks over anything clickable and
@@ -8,7 +9,12 @@ import { useEffect, useRef } from 'react';
 // small green label slides out beside it saying what a click does (labelFor);
 // any element can name its own with data-cursor="…". Fine pointers from
 // 768px wide only: on touch or a narrow window it never shows and the native
-// cursor is untouched. Styles are .square-cursor in globals.css.
+// cursor is untouched. When the pointer stays on something with a label, the
+// ink bird may come up from behind it and act out the word (lib/cursor-bird.js);
+// how long it takes to decide is up to its mood (lib/cursor-mood.js).
+// Left still for a while, it may bring a bird or two that peck at the square as
+// if it were food, and scatter when the pointer moves (lib/cursor-visitors.js).
+// Styles are .square-cursor in globals.css.
 //
 // Same-origin iframes (the Pocket Worlds scenes) are their own documents, so
 // the page's cursor: none doesn't reach into them and the page stops getting
@@ -17,6 +23,20 @@ import { useEffect, useRef } from 'react';
 // square, mapped to page coordinates (hover labels work on its elements too).
 // Cross-origin iframes (YouTube) can't be reached and keep the native cursor.
 const CLICKABLE = 'a, button, [role="button"], label, select, summary, input, textarea, [data-cursor]';
+
+// The bird won't come up while the pointer is moving faster than this (pixels a
+// millisecond); it looks again a moment later.
+const CALM = 0.35;
+const LOOK_AGAIN = 120;
+// As long as its way back down (.square-cursor-bird in globals.css).
+const BIRD_EXIT = 150;
+// Places with a drawing of their own on hover, or that move under the pointer.
+const NO_BIRD = '.musings-rail, .related-card, .ink-play, [data-no-bird]';
+
+// Birds don't visit a pointer left over these: things that move, or are typed in.
+const NO_VISIT = 'canvas, video, iframe, input, textarea, [contenteditable], [data-fills], [data-no-bird]';
+// The pointer has to move this far to count, so a nudged desk doesn't.
+const STIR = 4;
 
 // What a click on this element does, or nothing for no label.
 function labelFor(el) {
@@ -35,13 +55,135 @@ function labelFor(el) {
 
 export default function SquareCursor() {
   const ref = useRef(null);
+  const visitors = useRef(null);
 
   useEffect(() => {
     const query = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 768px)');
     const root = document.documentElement;
     const el = ref.current;
     const text = el.querySelector('.square-cursor-label');
+    const bird = el.querySelector('.square-cursor-bird');
+    const drawing = bird.firstElementChild;
+    const mark = el.querySelector('.square-cursor-mark');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
     let off = () => {};
+
+    let rest = 0; // waiting to come up
+    let playing = 0; // the next frame of the loop
+    let gone = 0; // clearing up once it is back down
+    let speed = 0; // the pointer's, smoothed, and where and when it last moved
+    let last = { x: 0, y: 0, time: 0 };
+    const mood = createMood();
+    const hideBird = () => {
+      if (el.hasAttribute('data-bird')) mood.left(performance.now());
+      clearTimeout(rest);
+      rest = 0; // also stops one that is still loading
+      clearTimeout(gone);
+      el.toggleAttribute('data-bird', false);
+      delete text.dataset.letters;
+      gone = setTimeout(() => clearTimeout(playing), BIRD_EXIT);
+    };
+    const showBird = (word) => {
+      hideBird();
+      const comeUp = async () => {
+        if (performance.now() - last.time < LOOK_AGAIN && speed > CALM) {
+          rest = setTimeout(comeUp, LOOK_AGAIN);
+          return;
+        }
+        const waiting = rest;
+        const { loopFor, WIDTH, HEIGHT } = await import('@/lib/cursor-bird');
+        if (waiting !== rest || !el.hasAttribute('data-label')) return;
+        clearTimeout(gone);
+        clearTimeout(playing);
+        const { ms, frames, letters, restless } = loopFor(word);
+        const pace = ms * mood.between([0.95, 1.12]);
+        // Loops that read the word light each letter as the beak reaches it.
+        if (letters) {
+          text.replaceChildren(...[...word].map((letter) => {
+            const part = document.createElement('i');
+            part.textContent = letter;
+            return part;
+          }));
+        }
+        let frame = 0;
+        const draw = () => {
+          const now = frame++ % frames.length;
+          drawing.innerHTML = frames[now];
+          const on = letters?.[now];
+          const newLetter = typeof on === 'number' && letters[now - 1] !== on;
+          // It takes its time over some letters, and between rounds.
+          const pause = newLetter ? mood.between([0, 260]) : now === 0 && frame > 1 && !restless ? mood.between([400, 1800]) : 0;
+          if (!still.matches) playing = setTimeout(draw, pace + pause);
+          if (!letters) return;
+          text.toggleAttribute('data-letters', typeof on === 'number');
+          [...text.children].forEach((part, i) => part.toggleAttribute('data-on', on === i));
+        };
+        bird.setAttribute('viewBox', `0 0 ${WIDTH} ${HEIGHT}`);
+        bird.style.width = `${WIDTH}px`;
+        bird.style.height = `${HEIGHT}px`;
+        bird.style.left = `${text.offsetLeft + (text.offsetWidth - WIDTH) / 2}px`;
+        bird.style.setProperty('--rise', `${Math.round(mood.between([240, 420]))}ms`);
+        draw();
+        el.toggleAttribute('data-bird', true);
+      };
+      rest = setTimeout(comeUp, mood.wait(performance.now()));
+    };
+
+    // Birds visiting a still cursor. `scare` sends off the ones that are here.
+    const visits = createVisits();
+    const layer = visitors.current;
+    let idle = 0; // waiting for the next visit
+    let scare = null;
+    let over = null; // what the pointer is on
+    let home = { x: 0, y: 0 }; // where it came to rest
+    const wait = () => {
+      clearTimeout(idle);
+      idle = still.matches ? 0 : setTimeout(visit, visits.wait());
+    };
+    const welcome = () => !document.hidden && el.hasAttribute('data-shown') && !el.hasAttribute('data-over')
+      && over?.isConnected && over.ownerDocument === document && !over.closest(NO_VISIT);
+    async function visit() {
+      const waiting = idle;
+      if (!welcome()) return wait();
+      const { invite } = await import('@/lib/cursor-visitors');
+      if (waiting !== idle || !welcome()) return undefined;
+      let bite = 1;
+      scare = invite({
+        layer,
+        spot: home,
+        // The square gives a little, loses a crumb and gets smaller.
+        onPeck: (side) => {
+          bite = Math.max(0.6, bite - 0.04);
+          mark.style.setProperty('--bite', bite);
+          mark.animate([{ translate: '0 0' }, { translate: `${-side * 1.5}px 1px` }, { translate: '0 0' }], { duration: 140 });
+          const crumb = document.createElement('i');
+          crumb.style.translate = `${home.x + side * 5}px ${home.y}px`;
+          layer.append(crumb);
+          const far = side * mood.between([4, 16]);
+          crumb.animate([
+            { transform: 'none', opacity: 1 },
+            { transform: `translate(${far * 0.6}px, ${-mood.between([4, 10])}px)`, opacity: 1, offset: 0.4 },
+            { transform: `translate(${far}px, 7px)`, opacity: 1, offset: 0.8 },
+            { transform: `translate(${far}px, 7px)`, opacity: 0 },
+          ], { duration: mood.between([380, 620]) }).onfinish = () => crumb.remove();
+        },
+        onDone: () => settled(),
+      });
+      return scare ? undefined : wait();
+    }
+    // They have gone: the square is whole again, and the wait starts over.
+    const settled = () => {
+      scare = null;
+      mark.style.removeProperty('--bite');
+      visits.left();
+      wait();
+    };
+    const stir = () => {
+      if (scare) {
+        scare(last);
+        settled();
+      } else wait();
+    };
 
     const start = () => {
       off();
@@ -50,10 +192,18 @@ export default function SquareCursor() {
         return;
       }
       root.dataset.squareCursor = '';
-      let over = null;
+      let spot = null; // the labelled thing under the pointer
       const move = (event) => {
         el.style.translate = `${event.clientX}px ${event.clientY}px`;
         el.toggleAttribute('data-shown', true);
+        const time = performance.now();
+        const moved = Math.hypot(event.clientX - last.x, event.clientY - last.y) / Math.max(1, time - last.time);
+        speed += (moved - speed) * 0.4;
+        last = { x: event.clientX, y: event.clientY, time };
+        if (Math.hypot(event.clientX - home.x, event.clientY - home.y) > STIR) {
+          home = { x: event.clientX, y: event.clientY };
+          stir();
+        }
         if (event.target === over) return;
         over = event.target;
         el.toggleAttribute('data-over', !!over.closest?.(CLICKABLE));
@@ -61,10 +211,25 @@ export default function SquareCursor() {
         // Keep the old words while the label fades out.
         if (label) text.textContent = label;
         el.toggleAttribute('data-label', !!label);
+        const next = label ? over.closest('[data-cursor], a[href]') : null;
+        if (next === spot) return;
+        spot = next;
+        if (spot && !spot.closest(NO_BIRD)) showBird(label);
+        else hideBird();
       };
-      const down = () => el.toggleAttribute('data-down', true);
+      const down = () => {
+        el.toggleAttribute('data-down', true);
+        stir();
+      };
       const up = () => el.toggleAttribute('data-down', false);
-      const leave = () => el.toggleAttribute('data-shown', false);
+      const leave = () => {
+        el.toggleAttribute('data-shown', false);
+        el.toggleAttribute('data-label', false);
+        over = null;
+        spot = null;
+        hideBird();
+        stir();
+      };
 
       // Bridged iframe documents, and how to undo each.
       const bridged = new Map();
@@ -113,14 +278,26 @@ export default function SquareCursor() {
       window.addEventListener('pointerup', up);
       document.addEventListener('load', loaded, true);
       root.addEventListener('pointerleave', leave);
+      // Scrolling and typing disturb them too.
+      document.addEventListener('scroll', stir, { capture: true, passive: true });
+      window.addEventListener('keydown', stir);
       off = () => {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerdown', down);
         window.removeEventListener('pointerup', up);
         document.removeEventListener('load', loaded, true);
         root.removeEventListener('pointerleave', leave);
+        document.removeEventListener('scroll', stir, true);
+        window.removeEventListener('keydown', stir);
         bridged.forEach((undo) => undo());
         bridged.clear();
+        hideBird();
+        clearTimeout(idle);
+        idle = 0;
+        scare?.stop();
+        scare = null;
+        layer.replaceChildren();
+        mark.style.removeProperty('--bite');
         el.toggleAttribute('data-shown', false);
       };
     };
@@ -135,9 +312,13 @@ export default function SquareCursor() {
   }, []);
 
   return (
-    <div ref={ref} aria-hidden className="square-cursor">
-      <span className="square-cursor-mark" />
-      <span className="square-cursor-label" />
-    </div>
+    <>
+      <div ref={visitors} aria-hidden className="square-cursor-visitors" />
+      <div ref={ref} aria-hidden className="square-cursor">
+        <span className="square-cursor-mark" />
+        <svg className="square-cursor-bird"><g /></svg>
+        <span className="square-cursor-label" />
+      </div>
+    </>
   );
 }

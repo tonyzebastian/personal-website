@@ -420,7 +420,7 @@ export function Piece() {
   }, []);
 
   return (
-    <div ref={box} className="relative size-full touch-none select-none">
+    <div ref={box} data-no-bird className="relative size-full touch-none select-none">
       <canvas ref={surface} aria-hidden className="absolute inset-0 size-full" />
       <PhotoModal image={open} onClose={() => setOpen(null)} />
     </div>
