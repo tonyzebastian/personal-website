@@ -31,7 +31,7 @@ const LOOK_AGAIN = 120;
 // As long as its way back down (.square-cursor-bird in globals.css).
 const BIRD_EXIT = 150;
 // Places with a drawing of their own on hover, or that move under the pointer.
-const NO_BIRD = '.musings-rail, .related-card, .ink-play, [data-no-bird]';
+const NO_BIRD = '.musings-rail, .related-card, [data-no-bird]';
 
 // Birds don't visit a pointer left over these: things that move, or are typed in.
 const NO_VISIT = 'canvas, video, iframe, input, textarea, [contenteditable], [data-fills], [data-no-bird]';

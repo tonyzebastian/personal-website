@@ -1,7 +1,7 @@
 // The ink bird that stands on the cursor's label and acts out its word
 // (SquareCursor). Drawn for about 40px tall, so its line is heavier than on
-// the covers. The poses are the profile and run from `draw skill/`, reduced to
-// their points. Loaded on the first label the pointer rests on.
+// the covers. The poses are the profile and run from the ink-bird skills,
+// reduced to their points. Loaded on the first label the pointer rests on.
 //
 // frames(action) gives the loop as SVG strings, in a box WIDTH x HEIGHT whose
 // bottom edge is the top of the label. Each is held for `ms`. A loop can also
