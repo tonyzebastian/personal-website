@@ -73,6 +73,7 @@ export default function SquareCursor() {
     let gone = 0; // clearing up once it is back down
     let speed = 0; // the pointer's, smoothed, and where and when it last moved
     let last = { x: 0, y: 0, time: 0 };
+    let scrolled = -Infinity; // when the page last scrolled
     const mood = createMood();
     const hideBird = () => {
       if (el.hasAttribute('data-bird')) mood.left(performance.now());
@@ -86,7 +87,8 @@ export default function SquareCursor() {
     const showBird = (word) => {
       hideBird();
       const comeUp = async () => {
-        if (performance.now() - last.time < LOOK_AGAIN && speed > CALM) {
+        const now = performance.now();
+        if ((now - last.time < LOOK_AGAIN && speed > CALM) || now - scrolled < LOOK_AGAIN) {
           rest = setTimeout(comeUp, LOOK_AGAIN);
           return;
         }
@@ -151,11 +153,13 @@ export default function SquareCursor() {
       scare = invite({
         layer,
         spot: home,
-        // The square gives a little, loses a crumb and gets smaller.
-        onPeck: (side) => {
-          bite = Math.max(0.6, bite - 0.04);
+        // The square gives a little, loses a crumb and gets smaller. A big
+        // bite is a piece carried off, so it leaves no crumb.
+        onPeck: (side, big) => {
+          bite = Math.max(0.6, bite - (big ? 0.22 : 0.04));
           mark.style.setProperty('--bite', bite);
           mark.animate([{ translate: '0 0' }, { translate: `${-side * 1.5}px 1px` }, { translate: '0 0' }], { duration: 140 });
+          if (big) return;
           const crumb = document.createElement('i');
           crumb.style.translate = `${home.x + side * 5}px ${home.y}px`;
           layer.append(crumb);
@@ -204,14 +208,19 @@ export default function SquareCursor() {
           home = { x: event.clientX, y: event.clientY };
           stir();
         }
-        if (event.target === over) return;
-        over = event.target;
-        el.toggleAttribute('data-over', !!over.closest?.(CLICKABLE));
-        const label = over.closest ? labelFor(over) : '';
-        // Keep the old words while the label fades out.
-        if (label) text.textContent = label;
-        el.toggleAttribute('data-label', !!label);
+        look(event.target);
+      };
+      // Takes in what is under the pointer.
+      const look = (target) => {
+        if (target === over) return;
+        over = target;
+        el.toggleAttribute('data-over', !!over?.closest?.(CLICKABLE));
+        const label = over?.closest ? labelFor(over) : '';
         const next = label ? over.closest('[data-cursor], a[href]') : null;
+        // Keep the old words while the label fades out, and the letters the
+        // bird is reading while the pointer moves about inside one link.
+        if (label && (next !== spot || text.textContent !== label)) text.textContent = label;
+        el.toggleAttribute('data-label', !!label);
         if (next === spot) return;
         spot = next;
         if (spot && !spot.closest(NO_BIRD)) showBird(label);
@@ -231,9 +240,27 @@ export default function SquareCursor() {
         stir();
       };
 
-      // Bridged iframe documents, and how to undo each.
+      // Scrolling moves the page under a still pointer without a pointer event,
+      // so look again as it goes, at most once every LOOK_AGAIN.
+      let looking = 0;
+      const scroll = () => {
+        stir();
+        scrolled = performance.now();
+        looking ||= setTimeout(() => {
+          looking = 0;
+          if (!el.hasAttribute('data-shown')) return;
+          const under = document.elementFromPoint(last.x, last.y);
+          // Still over the same iframe: what it is on in there hasn't moved.
+          if (over && over.ownerDocument !== document && over.ownerDocument.defaultView?.frameElement === under) return;
+          look(under);
+        }, LOOK_AGAIN);
+      };
+
+      // Bridged iframe documents, and how to undo each. One is let go when its
+      // iframe closes or moves on, or it would stay in memory for the whole visit.
       const bridged = new Map();
       const bridge = (frame) => {
+        bridged.forEach((undo, old) => old.defaultView || undo());
         let doc;
         try {
           doc = frame.contentDocument;
@@ -258,12 +285,22 @@ export default function SquareCursor() {
         doc.addEventListener('pointermove', relay, { passive: true });
         doc.addEventListener('pointerdown', down);
         doc.addEventListener('pointerup', up);
-        bridged.set(doc, () => {
+        const view = doc.defaultView;
+        const undo = () => {
+          bridged.delete(doc);
+          if (over?.ownerDocument === doc) look(null);
+          view.removeEventListener('pagehide', hidden);
           style.remove();
           doc.removeEventListener('pointermove', relay);
           doc.removeEventListener('pointerdown', down);
           doc.removeEventListener('pointerup', up);
-        });
+        };
+        // Kept when the whole page is only set aside for the Back button.
+        const hidden = (event) => {
+          if (!event.persisted) undo();
+        };
+        view.addEventListener('pagehide', hidden);
+        bridged.set(doc, undo);
       };
       // Iframes already on the page, and any that load later (load events
       // don't bubble, but a capturing listener on document sees an iframe's;
@@ -279,7 +316,7 @@ export default function SquareCursor() {
       document.addEventListener('load', loaded, true);
       root.addEventListener('pointerleave', leave);
       // Scrolling and typing disturb them too.
-      document.addEventListener('scroll', stir, { capture: true, passive: true });
+      document.addEventListener('scroll', scroll, { capture: true, passive: true });
       window.addEventListener('keydown', stir);
       off = () => {
         window.removeEventListener('pointermove', move);
@@ -287,10 +324,10 @@ export default function SquareCursor() {
         window.removeEventListener('pointerup', up);
         document.removeEventListener('load', loaded, true);
         root.removeEventListener('pointerleave', leave);
-        document.removeEventListener('scroll', stir, true);
+        document.removeEventListener('scroll', scroll, true);
+        clearTimeout(looking);
         window.removeEventListener('keydown', stir);
         bridged.forEach((undo) => undo());
-        bridged.clear();
         hideBird();
         clearTimeout(idle);
         idle = 0;

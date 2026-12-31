@@ -114,9 +114,10 @@ function standLegs(dip, air) {
 // `x` is where it stands, `nod` tips the head down and `lean` the
 // whole body from the hips, in degrees; `step` runs. `y` lifts it (minus) or
 // sinks it behind the label, and `flip` faces it left. `walk` is a drawing of
-// the walk, as `step` is of the run.
+// the walk, as `step` is of the run. `carry` puts a green piece in its beak, and
+// `asleep` closes its eye in a small curve, clear of the beak.
 // A paper edge under the ink keeps it readable over text and pictures.
-export function bird({ x = WIDTH / 2, scale = SCALE, nod = 0, lean = 0, blink = false, step = null, y = 0, flip = false, dip = 0, air = false, walk = null }) {
+export function bird({ x = WIDTH / 2, scale = SCALE, nod = 0, lean = 0, blink = false, step = null, y = 0, flip = false, dip = 0, air = false, walk = null, carry = false, asleep = false }) {
   const pose = step === null ? STAND : RUN;
   const legs = walk !== null ? walkLegs(walk, dip) : step === null ? standLegs(dip, air) : [runLeg(step + 8), runLeg(step)];
   const { pivot, from, to } = pose.neck;
@@ -139,7 +140,8 @@ export function bird({ x = WIDTH / 2, scale = SCALE, nod = 0, lean = 0, blink = 
     + `<path d="${outline}" fill="var(--canvas)" stroke="var(--ink)" stroke-width="${LINE}"/>`
     + `<path d="${pose.wing}" fill="var(--ink)" transform="translate(0 ${round(dip)}) rotate(${round(lean)} ${HIP.join(' ')})"/>`
     + stroke(beak, LINE * 1.05)
-    + (blink
+    + (carry ? `<rect x="${round(beak[1][0] - 3)}" y="${round(beak[1][1] - 4)}" width="8" height="8" fill="var(--color-green-700)"/>` : '')
+    + (asleep ? `<path d="M${at(turn([77.8, 14.8]))}Q${at(turn([79.9, 18]))} ${at(turn([82, 14.8]))}" fill="none" stroke="var(--ink)" stroke-width="1.9"/>` : blink
       ? stroke([[eye[0] - 1.9, eye[1]], [eye[0] + 1.9, eye[1]]], 2.2)
       : `<ellipse cx="${round(eye[0])}" cy="${round(eye[1])}" rx="1.7" ry="2.4" fill="var(--ink)"/>`)
     + '</g>';
