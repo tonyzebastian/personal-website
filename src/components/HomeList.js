@@ -1,13 +1,15 @@
 // The home page content. It lives in the (site) layout so it stays on screen
 // while a panel is open beside it.
+import BackToTop from '@/components/BackToTop';
+import FooterBird from '@/components/FooterBird';
 import Hero from '@/components/Hero';
-import CopyEmail from '@/components/CopyEmail';
 import Musings from '@/components/Musings';
 import Playground from '@/components/Playground';
 import IntroFlow from '@/components/IntroFlow';
 import LiquidGradient from '@/components/LiquidGradient';
 import SideProjects from '@/components/SideProjects';
-import { archivedProjects, bio, caseStudies, musings, sideProjects } from '@/lib/content';
+import { archivedProjects, caseStudies, musings, sideProjects } from '@/lib/content';
+import { HEIGHT, STILL, WIDTH } from '@/lib/footer-bird';
 import { playground } from '@/lib/playground';
 
 // The reading column: 512px, centred, with the page gutters. On wide
@@ -19,18 +21,6 @@ function Column({ className = '', children }) {
     </div>
   );
 }
-
-// Padding with a matching negative margin widens the hit area (short labels
-// like "X" were tiny) without moving the text. The dotted underline is always
-// there but transparent, so it fades in with the colour on hover.
-const FOOTER_LINK =
-  '-mx-2 -my-1.5 inline-block rounded-sm px-2 py-1.5 text-body/80 underline decoration-transparent decoration-dotted decoration-1 underline-offset-4 outline-none transition-[color,text-decoration-color] hover:text-ink hover:decoration-current focus-visible:ring-2 focus-visible:ring-ring';
-
-const FOOTER_LINKS = [
-  { label: 'X', href: bio.social.x },
-  { label: 'LinkedIn', href: bio.social.linkedin },
-  { label: 'GitHub', href: bio.social.github },
-];
 
 export default function HomeList() {
   return (
@@ -71,25 +61,16 @@ export default function HomeList() {
         />
       </Column>
 
-      {/* Footer, after shahimim.com: the year on the left, plain links on the
-          right. "Email" copies the address. Below it a liquid gradient swirls
-          slowly, running to the bottom edge of the list. */}
+      {/* Footer: back to top, the ink bird facing you, and the year. Below it a
+          liquid gradient swirls slowly, running to the bottom edge of the
+          list. */}
       <footer className="flex flex-col">
         <Column className="relative z-10">
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+          <div className="relative flex items-center justify-between">
+            <BackToTop />
+            {/* Its feet are on the words' baseline. */}
+            <FooterBird still={STILL} width={WIDTH} height={HEIGHT} className="absolute bottom-1.5 left-1/2 -translate-x-1/2" />
             <p className="text-body/70">© 2027</p>
-            <ul className="flex flex-wrap gap-x-8 gap-y-2">
-              <li>
-                <CopyEmail email={bio.email} className={FOOTER_LINK} />
-              </li>
-              {FOOTER_LINKS.map(({ label, href }) => (
-                <li key={label}>
-                  <a href={href} target="_blank" rel="noopener noreferrer" className={FOOTER_LINK}>
-                    {label}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
         </Column>
         {/* The old Sundial footer's gradient with its settings (460px tall,

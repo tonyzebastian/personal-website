@@ -592,7 +592,7 @@ html:not([data-playground='list']) .playground-list {
   }
 }
 /* Words that aren't selected (the other view, Show archived) get a dotted
-   underline on hover, like the footer links; the selected view's is solid. */
+   underline on hover, like the contact links in the hero; the selected view's is solid. */
 .view-toggle button {
   color: color-mix(in srgb, var(--body) 70%, transparent);
   text-decoration: underline 1px dotted transparent;

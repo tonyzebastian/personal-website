@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// "Email" in the home footer: a click copies the address instead of opening a
+// "Email" in the hero: a click copies the address instead of opening a
 // mail app, and "Copied" rises above it for a moment (a small green-900 pill,
 // like the tooltips). The square cursor says Copy over it. If the clipboard
 // can't be reached, it falls back to opening a mail to the address.

@@ -8,11 +8,13 @@ import { useEffect } from 'react';
 // panel and the full-page view, on reading pages only (Playground pieces are
 // heavy and keep native scrolling). Touch keeps the device's own scrolling,
 // and it is off with "reduce motion". Anything that handles the wheel itself
-// (the drag walls) carries data-lenis-prevent.
+// (the drag walls) carries data-lenis-prevent. The scrolling element keeps its
+// instance as `lenis`, so a button can glide it somewhere (BackToTop).
 export default function useSmoothScroll(target, { enabled = true, reduceMotion = false } = {}) {
   useEffect(() => {
     if (!enabled || reduceMotion || !target) return undefined;
     const wrapper = target === 'window' ? null : target;
+    const scroller = wrapper ?? document.documentElement;
 
     let lenis = null;
     let frame = 0;
@@ -25,6 +27,7 @@ export default function useSmoothScroll(target, { enabled = true, reduceMotion =
         // Horizontal swipes belong to the Musings rail.
         gestureOrientation: 'vertical',
       });
+      scroller.lenis = lenis;
       const raf = (time) => {
         lenis.raf(time);
         frame = requestAnimationFrame(raf);
@@ -35,6 +38,7 @@ export default function useSmoothScroll(target, { enabled = true, reduceMotion =
       cancelled = true;
       cancelAnimationFrame(frame);
       lenis?.destroy();
+      if (lenis && scroller.lenis === lenis) delete scroller.lenis;
     };
   }, [target, enabled, reduceMotion]);
 }
